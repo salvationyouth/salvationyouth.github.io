@@ -295,10 +295,10 @@ const tone=(f,d,ty='sine',v=.15,t0=0)=>{const a=ac();if(!a)return;const o=a.crea
 /* always=true — грає завжди (старт, фінал, питання про Степана); інакше приблизно раз на 2–3 моменти і не частіше ніж раз на 40 с */
 /* голос Степана. always=true — завжди (фінал, питання про Степана).
    Інше — лише bankrut (1 раз за гру), x2 (1 раз), shans-N (1–2 рази), у випадковий момент. Решта вимкнена. */
-const VLIM={bankrut:1,x2:1,slovo:1,nemaye:1},VP={bankrut:.5,x2:.5,shans:.7,slovo:.6,nemaye:.3};
+const VLIM={bankrut:1,x2:1,slovo:1,nemaye:1,plus:1,propusk:1,shans:2},VP={bankrut:.6,x2:.6,shans:.6,slovo:.6,nemaye:.4,plus:.6,propusk:.6},VMAX=7;
 let VA=null,lastV=0;const voice=(n,always=false,d=0)=>{if(VIEW||!S.snd)return;
- if(!always){const k=n.startsWith('shans-')?'shans':n;S.vc=S.vc||{};if(S.vShans==null)S.vShans=Math.random()<.5?1:2;
-  const lim=k==='shans'?S.vShans:(VLIM[k]||0);if((S.vc[k]||0)>=lim||Date.now()-lastV<20000||Math.random()>(VP[k]||0))return;S.vc[k]=(S.vc[k]||0)+1;lastV=Date.now()}
+ if(!always){const k=n.startsWith('shans-')?'shans':n;S.vc=S.vc||{};
+  const lim=VLIM[k]||0;if((S.vc[k]||0)>=lim||(S.vc.all||0)>=VMAX||Date.now()-lastV<20000||Math.random()>(VP[k]||0))return;S.vc[k]=(S.vc[k]||0)+1;S.vc.all=(S.vc.all||0)+1;lastV=Date.now()}
  setTimeout(()=>{try{VA&&VA.pause();const a=new Audio(`zvuky/${n}.m4a`);VA=a;a.play().catch(()=>{})}catch(e){}},d)};
 const tick=()=>tone(1500,.03,'square',.04),ding=()=>{tone(880,.25);tone(1320,.4,'sine',.12,.12)},buzz=()=>tone(130,.45,'sawtooth',.07),fanfare=()=>[523,659,784,1047,1319].forEach((f,i)=>tone(f,.4,'triangle',.13,i*.12));
 
