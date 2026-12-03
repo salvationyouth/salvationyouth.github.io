@@ -188,7 +188,8 @@ if(!VIEW){
  if(!['spin','letter','plus','won','end'].includes(S.phase))S.phase='spin';
  S.ov=null;
 }else document.body.classList.add('view');
-let ROOM=ls.get('mlz-room')||rnd(5);ls.set('mlz-room',ROOM);
+const DEF_ROOM='salvationyouth';
+let ROOM=ls.get('mlz-room2')||DEF_ROOM;
 const HKEY=ls.get('mlz-hkey')||rnd(10);ls.set('mlz-hkey',HKEY);
 const hist=[];const snap=()=>{hist.push(JSON.stringify(S));if(hist.length>80)hist.shift()};
 let spinning=false,rot=0;
@@ -368,7 +369,7 @@ function setM(){modal(`<div class="set"><h2>Налаштування гри</h2>
  <button data-a="addT" ${D.t.length>=8?'disabled':''}>+ Додати команду</button>
  <h3>Слова</h3><small>Один рядок = одне слово або фраза. Формат: ВІДПОВІДЬ | підказка. Апостроф і пробіли можна.</small><textarea id="sp" spellcheck="false">${esc(D.p)}</textarea>
  <h3>Що лежить у чорних ящиках</h3><small>По одному на рядок. Коли команда забирає ящик, гра навмання показує один із цих призів і викреслює його. Порожньо — гра просто скаже «відкривай ящик».</small><textarea id="sb" style="min-height:110px">${esc(D.b)}</textarea>
- <h3>Код кімнати для телефонів</h3><small>Від нього залежить QR-код. Зробіть свій (латиниця й цифри, напр. <b>youth2026</b>) — тоді QR можна роздрукувати один раз і він працюватиме щотижня.</small><input id="sr" value="${esc(D.r)}" maxlength="24" autocomplete="off">
+ <h3>Код кімнати для телефонів</h3><small>Стандартний код <b>salvationyouth</b> однаковий на будь-якому компʼютері, тож роздрукований QR працює завжди. Не відкривайте гру ведучого на двох компʼютерах одночасно: телефони підключаться лише до одного.</small><input id="sr" value="${esc(D.r)}" maxlength="24" autocomplete="off">
  <h3>Шпаргалка для телефона ведучого</h3><small>Відскануйте своїм телефоном: там буде гра <b>і відповідь</b> на поточне слово. Нікому не показуйте.</small>
  <div class="qr sm">${qrSVG(hostURL())}</div>
  <div class="row"><button class="pri" data-a="applyS">Зберегти й продовжити</button><button class="red" data-a="newGame">${confirmNew?'Точно? Рахунок обнулиться':'Почати нову гру'}</button>${first?'':'<button data-a="close">Закрити</button>'}</div></div>`)}
@@ -380,7 +381,7 @@ function applyS(){
  if(S.pi>=pz.length)S.pi=pz.length-1;if(ans()!==old){S.open=[];S.used=[];S.phase='spin';S.sec=null}
  if(first){say(`Поїхали! Першою крутить ${tn(team())}.`);first=false}
  setRoom(D.r);close();save();render()}
-function setRoom(r){r=(r||'').toLowerCase().replace(/[^a-z0-9-]/g,'').slice(0,24);if(r.length<3||r===ROOM)return;ROOM=r;ls.set('mlz-room',r);conns=[];startHost()}
+function setRoom(r){r=(r||'').toLowerCase().replace(/[^a-z0-9-]/g,'').slice(0,24);if(r.length<3||r===ROOM)return;ROOM=r;ls.set('mlz-room2',r);conns=[];startHost()}
 function newGame(){
  readD();if(!confirmNew&&!first){confirmNew=true;setM();return}
  const pz=parseP(D.p);if(!pz.length){alertIn('Додайте хоча б одне слово.');return}
@@ -402,7 +403,7 @@ const ACT={spin,settings,close,qa,boxTake,boxPlay,prizeTake,prizePlay,word:wordM
  sound(){S.snd=!S.snd;save();render()},
  reset(){if(spinning)return;modal(`<h2>Почати нову гру?</h2><p>Рахунок, призи і відкриті слова зітруться. Гра почнеться з першого слова.</p><p>Назви команд, список слів, призи в ящиках і код кімнати <b>залишаться</b>. Телефони гравців підключені далі — перепідключатись не треба.</p><div class="row"><button class="red" data-a="resetOk">Так, стерти й почати</button><button data-a="close">Скасувати</button></div>`)},
  resetOk(){snap();const snd=S.snd;S=fresh(S.teams.map(t=>t.n),S.pText,S.bText??S.box.join('\n'));S.snd=snd;say(`Нова гра! Першою крутить ${tn(team())}.`);mw.hidden=true;mc.innerHTML='';save();render()},
- full(){const d=document;try{(d.fullscreenElement?d.exitFullscreen():d.documentElement.requestFullscreen()).catch(()=>{})}catch(e){}},
+ full(){const d=document,el=d.documentElement;try{const on=d.fullscreenElement||d.webkitFullscreenElement;const p=on?(d.exitFullscreen||d.webkitExitFullscreen).call(d):(el.requestFullscreen||el.webkitRequestFullscreen).call(el);if(p&&p.catch)p.catch(()=>{})}catch(e){}},
  tile(b){plusOpen(+b.dataset.i)}};
 if(!VIEW){
  document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled&&ACT[b.dataset.a])ACT[b.dataset.a](b)});
