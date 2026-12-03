@@ -183,7 +183,7 @@ const QUIZ=[
  ['Хто зрадив Ісуса за тридцять срібняків?','Юда Іскаріот','Петро','Тома','Пилат'],
  ['Хто побудував ковчег?','Ной','Авраам','Мойсей','Яків'],
  ['Яку тварину Самсон розірвав голими руками?','Лева','Ведмедя','Вовка','Бика']];
-const DEF_P=new TextDecoder().decode(Uint8Array.from(atob("pYjO0EDIwCdvQDL0yCthQjCI7KspAKOIUCo4g8K0rKMI6AL0BG9gRHY0GCNIwCtsQ7L07CdgRDCjRLY0WG9hR3L0WGtuQDL0XCNI8ByrQLK0iCNmQbJ0gYI0gAJ0UCtkQDJ0gC9nQDihQDCkQPJ0eCNoQ7J0UCtCWG9tQ7L0AGtvQTL0ggL0AG9vQDilRLL0+CtuQbZ0yCtvQvL0+C9hRDygRzL0+CtgRjL0xCtvQ/L0gML0WGNvQ7L0/CtvQTL0g4L0CGdhRDCL+C9sQ7L0CGNI+CNgR/L0gAL0HGtgRjL0AG9nQDCfg0J0YCdnQ/K0gCNkQzJ0QCdoQDSmQjJ0dCNlQDK0VCdoQ7J0bCNmQzJ0KYZ07CdtQLY0BG9gR/L0gMY0gwL0wCdvQ/Y0CGNjRvL0XGNsQDY03CtlRDisQDL0yCNsQTL0gMY06CdvQDL0AGtvQnY0gML0+CdkQDygRrL0PGNIsAL02C9hQDCfgAJ0dCdoQXJ0RCdlQ3J0gAJ0dCdnQDJ0cCtCwCtuQzY0CGNsQHL0g4L00CNIPGdgRLL0DGdvQDY01CtsQ7L0/CNIWGNI6CtvQTL0wC9vQHY0gIL04CtgRDL0AGtgRfL0+CNgRDSuQjL06C9jRDCLwCdvQjL0BGNI+CNgR/L0gAL0HGtgRjL0AG9nQDCfg0J0YCdoQDSmQjJ0dCNlQPK0bCdkQrwjR3L09CdtQvL0yC9jRfSsQ7J0gIL0wCNvQjL0AGtgR7L0g0L0wCtsQbI0gsL0+CtgRHY0+C9vQDL0gMY08CtvQrL0PGNIwCdvQDCLyCtlRDY0CGdgR7J0gwHIhCtnQzJ0iCNkQ/J0KMY0/CtvQLY0+C9vQDyjRvL0BGtlR/L0gwL0UGtvQ3J0gcL0gMY0CGtlRLL0wC9tQDivQPL0+CttQ7L0RCNI6CNsQ3L0XCNI8BCkQrJ0bCdlQHK0VCtkQrAsQLL0CGdgRLY0wC9sQDL0xCNI1CdvQDCsQDCLWGtgRHY0+CNgRTL0DGNvQDCsQPL0+CdkQDygRDisQjL0BGtvQDY0/CtvQ/L0gkL04CtuQ/Y0gwCgRDL0mCNI8BSnQ7J0cCtnQvJ0eCdoQrQhRPY0UCNI5CNuQLY0PGtsQHK0gIL0+CNiRnL0WG9tQDisQbZ09C9hRPY0gAL09CNI4C9uQ7L06CNIs4L0CG9jRLL0hCNI8ByrQbK0YCdnQLK0vCdoQXJ0UCtoQ/K0n8J0KMY0yCtvQDY0g4L0zCtvQfY0PG9JyCdtQvL0g4L00CNI4C9uQPY09CNuQrL0g4L0zCtvQrL0PGNIsoL0+CNgR7L0AG9nQDCfgsJ0HCNmQ3J0QCNlQrAsQHY0DGdgRbI0ggL0CGNuQfY0wCdsQ7L0/CNIxCtvQnY0gwivQLL01CNgRXL00CNIwCdvQDytQbZ07CNuQLL0gkL04CtuQ/Y0gwCgRDL0CGNuQzJ0gwHIZCdlQXK0aCNkQfJ0KwL01CNgRPY0BGNIDGtuQPY0yC9tQDCtQbZ0yCNI4C9uQDL0/CtsQDivQPL0+CtuQ/Y0ggL09CtlRLY0BGNIs4L0CGdgRbZ0cCNI8BSnQ7J0lCNmQDK0ECtCOGdtQnY0wCNgR/L0gcL0WGNIFG9gRLY0BGNsQ/L0gkL04CdvQ7Y0gML0WGNvQXL0AGdtQ/L0g4L0zCtvQrL0PGNIswY09CdtQLY01C9uQXL0SCNI8BCpQDJ0GC9mQ7J0TCtCBG9gRHY0GCNIPGdgRLL04CNtQ7L0AGNsQ3L0gUL00CNIs4L0CGdgRbZ0cCNI8BCnQTI0VC9mQTK0YCtkQrwgR3L04CtgRjL00CNI4C9uQDL0yC9tQDL09CNI8CNuQbY0gwL0WGtgR7L0/CNI1CttQLL0gAL0gwilRbY0HGNuQvL0xCNsQLY0gAL09CNI4CNvQDL0yCtuQPY0xCNI4CNvQjL06CNuQvL01CtsQDCuQvL0wCdgRjL0/CNsQ3L0gUL0GGNIDGNiRDY01C9vQHK0gwHIXCNkQHJ0tgK0QCdpQ3ymQDJ0bCNkQjK0tAK0VC9kQDJ0cCtC7KMsQTL0+C9uQ7L0BGNsQ3L0gAL06CNgRbZ0zC9qCDCuQfY0gsrwwC9sQjL0AGtuQDCsQfY0PGNgRDL0zC9qCDiuQ/Y0gwisQbZ07CdgRDShRjL09CdgRbZ08C9gRHY01CdvQDyjR3L09CNsQ3L00CNlR7L0fCNI8BSnQ7J0gCtnQzJ0uCdoQrJ0eCtC4CNvQDL07CtvQLL0gcL0WGNI8CtvQfL0wCNgRDyjRHY0BGNsQ/L0gIL0WGtuQ7L0AGNI8CtlRHK0gwHIgCtnQHK0eCdnQ7J0UCtnQXK0jCtkQDJ0dCtC+CtsQbZ07CNsQ3L0gAL0yCNsQDY0/CdgRDilRDivQLL0wCNgR/L0wCdvQDCsQLL0WG9uQfL0g8Y0BGNjRLY0UGNsQLY04C9hRDivQLL0+CtuQDL09CNtQ7L0g4L0JGNIsAL03CNsQDY0EGNI4C9hRDivQLL0+C9uQHK0gwHIcCtnQDK0UCdnQbI0bCNkQ/J0KkCMyAylRbZ0UCNKgAL09CtuQbZ0yCNI3CNIyCNsQ/L04CtsQDSuQDCsQvL0yCNsQ/J0gAL07CtvQLY0BGtvQ/L0wCNIWGNtQbZ0yCtvQ/L0+CNgR/L0gEY0wC9hRDCtQbZ0/CNIyC9gR3L0BGNsQfL0gkL04CtuQ/Y0gwiuQDL09CtrQDCfgUK0YCtoQLJ0ECtCyCtlRvL0BGNIWGNgRPL0gAL09CNI5CNuQ3L0wCtsQ7L00C9gRHL0+C9vQDCLCGNgRDL0WCNI8BCoQPK0RCNnQDJ0bCNkQrJ0".split("").reverse().join("")),c=>c.charCodeAt(0)));
+const DEF_P=new TextDecoder().decode(Uint8Array.from(atob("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".split("").reverse().join("")),c=>c.charCodeAt(0)));
 const DEF_BOX=`Шоколадка
 Пачка жуйок
 Кіндер-сюрприз
@@ -201,7 +201,7 @@ const DEF_PR=`Цукерка
 Право першим узяти чай після гри
 Комплімент від ведучого (антиприз!)`;
 const BY='Степан був співучасником цієї гри, йому теж можна поаплодувати.',THX='А Ростік, брат, — дякуємо, що провів гру! Без тебе ніхто б не почув Степана.';
-const OLDH=[3723418508,1478947468,371259788],hashS=s=>{let x=5381;for(const c of String(s))x=((x*33)^c.codePointAt(0))>>>0;return x};
+const OLDH=[3723418508,1478947468,371259788,348647983],hashS=s=>{let x=5381;for(const c of String(s))x=((x*33)^c.codePointAt(0))>>>0;return x};
 const DEF_T=['Леви','Орли','Рибалки','Сіячі','Голуби'];
 const KEY='koleso-slova-v1',PFX='molodizhne-kolo-';
 const $=s=>document.querySelector(s);
@@ -214,14 +214,14 @@ const rnd=(n,abc='abcdefghjkmnpqrstuvwxyz23456789')=>Array.from({length:n},()=>a
 const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 const QS=new URLSearchParams(location.search),VROOM=(QS.get('room')||'').toLowerCase().replace(/[^a-z0-9-]/g,''),VKEY=QS.get('key')||'';
 const VIEW=!!VROOM;
-const fresh=(names=DEF_T,p=DEF_P,b=DEF_BOX)=>({teams:names.map((n,i)=>({n,c:COLORS[i%COLORS.length],s:0,p:[]})),cur:0,pz:parseP(p),pText:p,box:lines(b),bText:b,pr:lines(DEF_PR),prText:DEF_PR,lim:6,pi:0,open:[],used:[],phase:'spin',sec:null,msg:'',qUsed:[],snd:true,ov:null});
+const fresh=(names=DEF_T,p=DEF_P,b=DEF_BOX)=>({teams:names.map((n,i)=>({n,c:COLORS[i%COLORS.length],s:0,p:[]})),cur:0,pz:parseP(p),pText:p,box:lines(b),bText:b,pr:lines(DEF_PR),prText:DEF_PR,lim:4,pi:0,open:[],used:[],phase:'spin',sec:null,msg:'',qUsed:[],snd:true,ov:null});
 let S=null,first=false,V=null;
 if(!VIEW){
  try{S=JSON.parse(ls.get(KEY))}catch(e){}
  if(!S||!S.teams){S=fresh();first=true}
  if(!['spin','letter','plus','won','end','lobby'].includes(S.phase))S.phase='spin';
  S.ov=null;if(!S.pr){S.pr=lines(DEF_PR);S.prText=DEF_PR}
- if(OLDH.includes(hashS(S.pText))&&(S.phase==='lobby'||(S.pi===0&&!S.open.length))){S.pText=DEF_P;S.pz=parseP(DEF_P)}
+ if(OLDH.includes(hashS(S.pText))&&(S.phase==='lobby'||(S.pi===0&&!S.open.length))){S.pText=DEF_P;S.pz=parseP(DEF_P);S.lim=4}
 }else document.body.classList.add('view');
 const DEF_ROOM='salvationyouth';
 let ROOM=ls.get('mlz-room2')||DEF_ROOM;
@@ -229,7 +229,7 @@ const HKEY=ls.get('mlz-hkey')||rnd(10);ls.set('mlz-hkey',HKEY);
 const hist=[];const snap=()=>{hist.push(JSON.stringify(S));if(hist.length>80)hist.shift()};
 let spinning=false,rot=0;
 const team=()=>S.teams[S.cur];
-const nW=()=>Math.max(1,Math.min(S.pz.length,S.lim||6));
+const nW=()=>Math.max(1,Math.min(S.pz.length,S.lim||4));
 const ans=()=>S.pz[S.pi]?S.pz[S.pi].a:'';
 const say=h=>{S.msg=h};
 const tn=t=>`<b>«${esc(t.n)}»</b>`;
@@ -418,14 +418,14 @@ function share(){modal(`<h2>Дивіться гру з телефона</h2><p>�
 
 /* ===== налаштування ===== */
 let D=null,confirmNew=false;
-function settings(){D={t:S.teams.map(t=>t.n),p:S.pText,b:S.bText??S.box.join('\n'),pr:S.prText??DEF_PR,r:ROOM,lim:S.lim||6};confirmNew=false;setM()}
-function readD(){if(!D)return;D.t=[...mc.querySelectorAll('.tn')].map(x=>x.value);D.p=$('#sp').value;D.b=$('#sb').value;D.pr=$('#spr').value;D.r=$('#sr').value;D.lim=+$('#slim').value||6}
+function settings(){D={t:S.teams.map(t=>t.n),p:S.pText,b:S.bText??S.box.join('\n'),pr:S.prText??DEF_PR,r:ROOM,lim:S.lim||4};confirmNew=false;setM()}
+function readD(){if(!D)return;D.t=[...mc.querySelectorAll('.tn')].map(x=>x.value);D.p=$('#sp').value;D.b=$('#sb').value;D.pr=$('#spr').value;D.r=$('#sr').value;D.lim=+$('#slim').value||4}
 function setM(){modal(`<div class="set"><h2>Налаштування гри</h2>
  <div class="warn">Тут видно всі відповіді. Відкривайте це вікно, коли проєктор показує інший екран (або до початку).</div>
  <h3>Команди (${D.t.length})</h3><small>Від 2 до 8 команд. Порядок = порядок ходів.</small>
  ${D.t.map((n,i)=>`<div class="trow"><span class="dot" style="background:${COLORS[i%COLORS.length]}"></span><input class="tn" value="${esc(n)}" aria-label="Назва команди ${i+1}" maxlength="24"><button data-a="delT" data-i="${i}" aria-label="Видалити команду" ${D.t.length<=2?'disabled':''}>✕</button></div>`).join('')}
  <button data-a="addT" ${D.t.length>=8?'disabled':''}>+ Додати команду</button>
- <h3>Скільки слів зіграти</h3><small>Одне слово ≈ 4–6 хв. 6 слів ≈ 30–35 хв. Гра бере слова зі списку нижче по порядку.</small><input id="slim" type="number" min="1" max="30" value="${D.lim}" style="max-width:120px">
+ <h3>Скільки слів зіграти</h3><small>Одне слово ≈ 4–6 хв. 4 слова ≈ 20–25 хв. Гра бере слова зі списку нижче по порядку.</small><input id="slim" type="number" min="1" max="30" value="${D.lim}" style="max-width:120px">
  <h3>Слова</h3><small>Один рядок = одне слово або фраза. Формат: ВІДПОВІДЬ | підказка. Апостроф і пробіли можна.</small><textarea id="sp" spellcheck="false">${esc(D.p)}</textarea>
  <h3>Що лежить у чорних скриньках</h3><small>По одному на рядок. Коли команда забирає скриньку, гра навмання показує один із цих призів і викреслює його. Порожньо — гра просто скаже «відкривай скриньку».</small><textarea id="sb" style="min-height:110px">${esc(D.b)}</textarea>
  <h3>Призи для жовтого сектора «Приз»</h3><small>Дрібниці, які ведучий дає одразу. По одному на рядок; гра навмання показує один і викреслює його.</small><textarea id="spr" style="min-height:110px">${esc(D.pr)}</textarea>
@@ -437,7 +437,7 @@ function applyS(){
  readD();const pz=parseP(D.p);if(!pz.length){alertIn('Додайте хоча б одне слово.');return}
  snap();const names=D.t.map((n,i)=>n.trim()||`Команда ${i+1}`);
  S.teams=names.map((n,i)=>S.teams[i]?{...S.teams[i],n,c:COLORS[i%COLORS.length]}:{n,c:COLORS[i%COLORS.length],s:0,p:[]});
- if(S.cur>=S.teams.length)S.cur=0;const old=ans();S.pz=pz;S.pText=D.p;S.lim=Math.max(1,Math.min(pz.length,Math.round(D.lim)||6));if(D.b!==S.bText){S.box=lines(D.b);S.bText=D.b}if(D.pr!==S.prText){S.pr=lines(D.pr);S.prText=D.pr}
+ if(S.cur>=S.teams.length)S.cur=0;const old=ans();S.pz=pz;S.pText=D.p;S.lim=Math.max(1,Math.min(pz.length,Math.round(D.lim)||4));if(D.b!==S.bText){S.box=lines(D.b);S.bText=D.b}if(D.pr!==S.prText){S.pr=lines(D.pr);S.prText=D.pr}
  if(S.pi>=pz.length)S.pi=pz.length-1;if(ans()!==old){S.open=[];S.used=[];S.phase='spin';S.sec=null}
  if(first){S.phase='lobby';say('');first=false}
  setRoom(D.r);close();save();render()}
@@ -445,7 +445,7 @@ function setRoom(r){r=(r||'').toLowerCase().replace(/[^a-z0-9-]/g,'').slice(0,24
 function newGame(){
  readD();if(!confirmNew&&!first){confirmNew=true;setM();return}
  const pz=parseP(D.p);if(!pz.length){alertIn('Додайте хоча б одне слово.');return}
- snap();const snd=S.snd;S=fresh(D.t.map((n,i)=>n.trim()||`Команда ${i+1}`),D.p,D.b);S.snd=snd;S.pr=lines(D.pr);S.prText=D.pr;S.lim=Math.max(1,Math.min(S.pz.length,Math.round(D.lim)||6));first=false;S.phase='lobby';say('');setRoom(D.r);close();save();render()}
+ snap();const snd=S.snd;S=fresh(D.t.map((n,i)=>n.trim()||`Команда ${i+1}`),D.p,D.b);S.snd=snd;S.pr=lines(D.pr);S.prText=D.pr;S.lim=Math.max(1,Math.min(S.pz.length,Math.round(D.lim)||4));first=false;S.phase='lobby';say('');setRoom(D.r);close();save();render()}
 const alertIn=m=>{let e=mc.querySelector('.err');if(!e){e=document.createElement('p');e.className='err';e.style.color='#ff8a8a';mc.querySelector('.set').appendChild(e)}e.textContent=m};
 const save=()=>{if(VIEW)return;ls.set(KEY,JSON.stringify(S));bcast()};
 
@@ -465,7 +465,7 @@ const ACT={spin,settings,close,qa,boxTake,boxPlay,prizeTake,prizePlay,word:wordM
  startGame(){if(S.phase!=='lobby')return;snap();S.teams.forEach((t,i)=>{t.n=t.n.trim()||`Команда ${i+1}`});S.phase='spin';S.cur=0;say(`Поїхали! Першою крутить ${tn(team())}.`);save();render()},
  lAdd(){if(S.teams.length>=8)return;snap();const i=S.teams.length;S.teams.push({n:`Команда ${i+1}`,c:COLORS[i%COLORS.length],s:0,p:[]});save();render()},
  lDel(b){if(S.teams.length<=2)return;snap();S.teams.splice(+b.dataset.i,1);S.teams.forEach((t,i)=>t.c=COLORS[i%COLORS.length]);if(S.cur>=S.teams.length)S.cur=0;save();render()},
- resetOk(){snap();const snd=S.snd,prT=S.prText??DEF_PR,lim=S.lim;S=fresh(S.teams.map(t=>t.n),OLDH.includes(hashS(S.pText))?DEF_P:S.pText,S.bText??S.box.join('\n'));S.snd=snd;S.pr=lines(prT);S.prText=prT;if(lim)S.lim=lim;S.phase='lobby';say('');mw.hidden=true;mc.innerHTML='';save();render()},
+ resetOk(){snap();const pT0=S.pText,snd=S.snd,prT=S.prText??DEF_PR,lim=S.lim;S=fresh(S.teams.map(t=>t.n),OLDH.includes(hashS(S.pText))?DEF_P:S.pText,S.bText??S.box.join('\n'));S.snd=snd;S.pr=lines(prT);S.prText=prT;if(lim&&!OLDH.includes(hashS(pT0)))S.lim=lim;S.phase='lobby';say('');mw.hidden=true;mc.innerHTML='';save();render()},
  full(){const d=document,el=d.documentElement;try{const on=d.fullscreenElement||d.webkitFullscreenElement;const p=on?(d.exitFullscreen||d.webkitExitFullscreen).call(d):(el.requestFullscreen||el.webkitRequestFullscreen).call(el);if(p&&p.catch)p.catch(()=>{})}catch(e){}},
  tile(b){plusOpen(+b.dataset.i)}};
 if(!VIEW){
