@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Колесо Слова · Молодіжне</title>
+<meta name="theme-color" content="#22060d">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23ffc94d'/%3E%3Ccircle cx='32' cy='32' r='24' fill='%23e63946'/%3E%3Cpath d='M32 8v48M8 32h48M15 15l34 34M49 15L15 49' stroke='%23fff6e6' stroke-width='3'/%3E%3Ccircle cx='32' cy='32' r='7' fill='%23ffc94d'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: вечірнє телешоу для молодіжки — гучно, тепло, весело, але охайно
+   IDEA: студія капітал-шоу: табло з плитками, золоте колесо з лампочками, пульт ведучого; телефони — другий екран
+   PICTURE: велике колесо + табло з буквами — це і є гра
+   COLOUR and TYPE: винна сцена, золото обода, бірюзові кнопки, сині плитки; Unbounded + Rubik
+   LAYOUT: підказка й табло зверху, колесо ліворуч, пульт праворуч, команди внизу; на телефоні все в колонку */
+:root{color-scheme:dark;--bg:#22060d;--bg2:#5e1526;--ink:#fff3e6;--mut:#e9c8cf;--gold:#ffc94d;--teal:#3dd6c6;--line:rgba(255,255,255,.14);--panel:rgba(0,0,0,.25)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse 90% 70% at 50% 25%,var(--bg2),var(--bg) 75%) fixed var(--bg);color:var(--ink);font:16px/1.45 Rubik,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer;border:0;border-radius:12px;min-height:44px;padding:0 16px;background:rgba(255,255,255,.11)}
+button:hover:not(:disabled){filter:brightness(1.15)}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+button:disabled{opacity:.33;cursor:default}
+.pri{background:var(--teal);color:#063631;font-weight:700}.gold{background:var(--gold);color:#3a2300;font-weight:700}.red{background:#e2465a;color:#fff;font-weight:700}
+header{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:12px max(3vw,14px) 4px}
+h1{font:800 clamp(20px,2.4vw,30px)/1.05 Unbounded,sans-serif;margin:0}h1 b{color:var(--gold)}
+.round{color:var(--mut);font-size:15px}.sp{flex:1}
+header button{min-height:40px;font-size:14px}
+#netBtn{background:rgba(61,214,198,.18);color:var(--teal);font-weight:700}
+#hint{font:600 clamp(18px,2.1vw,28px)/1.25 Unbounded,sans-serif;text-align:center;margin:6px auto 12px;padding:0 max(3vw,14px);max-width:1100px;text-wrap:balance}
+#ans{text-align:center;color:var(--gold);font-weight:700;margin:-6px 0 10px}
+#board{display:flex;flex-wrap:wrap;justify-content:center;gap:12px 30px;padding:0 max(3vw,14px) 18px;perspective:600px}
+.word{display:flex;gap:6px}
+.t{--s:clamp(28px,4.6vw,62px);width:var(--s);height:calc(var(--s)*1.18);border-radius:8px;display:grid;place-items:center;font:800 calc(var(--s)*.52)/1 Unbounded,sans-serif;background:linear-gradient(#2f7fcc,#164a80);box-shadow:inset 0 2px 0 rgba(255,255,255,.35),0 4px 0 #0b2a4a,0 7px 14px rgba(0,0,0,.45);color:transparent}
+.t.o{background:linear-gradient(#fffaf0,#f0dcb8);color:#2a0811;box-shadow:inset 0 2px 0 #fff,0 4px 0 #b59661,0 7px 14px rgba(0,0,0,.45)}
+.t.n{animation:flip .6s both}
+.t.sym{background:none;box-shadow:none;color:var(--ink);width:calc(var(--s)*.4)}
+.plus .t[data-a]{cursor:pointer;outline:3px dashed var(--gold);outline-offset:3px}
+@keyframes flip{0%{transform:rotateY(90deg);filter:brightness(2)}100%{transform:none}}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(16px,2.5vw,36px);padding:0 max(3vw,14px);align-items:center;max-width:1380px;margin:0 auto}
+.wbox{position:relative;width:min(100%,60vh);aspect-ratio:1;margin:0 auto}
+#wheel{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 18px 30px rgba(0,0,0,.55))}
+.ptr{position:absolute;left:50%;top:-10px;transform:translateX(-50%);border-left:18px solid transparent;border-right:18px solid transparent;border-top:34px solid var(--gold);filter:drop-shadow(0 3px 3px rgba(0,0,0,.6));z-index:2}
+#spin{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:23%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3c4,var(--gold) 45%,#b07a10);color:#3a2300;font:800 clamp(10px,1.4vw,16px)/1 Unbounded,sans-serif;box-shadow:0 0 0 5px #7a1a2c,0 6px 16px rgba(0,0,0,.5);padding:0;min-height:0}
+#spin:disabled{opacity:.8;filter:saturate(.35) brightness(.8)}
+.ctl{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:clamp(14px,2vw,22px);display:grid;gap:14px}
+.turn{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:8px;font:700 clamp(18px,2vw,24px)/1.1 Unbounded,sans-serif}
+.dot{width:18px;height:18px;border-radius:50%;flex:none;box-shadow:0 0 0 3px rgba(255,255,255,.25)}
+.sec{margin-left:auto;background:var(--gold);color:#3a2300;font-weight:700;border-radius:999px;padding:6px 14px;white-space:nowrap}
+.msg{font-size:clamp(16px,1.6vw,19px);min-height:2.9em;color:var(--mut)}.msg b{color:var(--ink)}
+.keys{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:6px}
+.keys span,.keys button{display:grid;place-items:center;padding:0;min-height:46px;font:700 clamp(15px,1.6vw,20px)/1 Unbounded,sans-serif;background:#fff6e6;color:#2a0811;border-radius:9px;box-shadow:0 3px 0 #b59661}
+.keys .u{background:rgba(255,255,255,.08);color:rgba(255,255,255,.35);box-shadow:none;text-decoration:line-through}
+.keys button:disabled:not(.u){opacity:.45}
+.row{display:flex;flex-wrap:wrap;gap:8px}.row button{flex:1 1 auto}
+footer{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;padding:20px max(3vw,14px) 26px;max-width:1380px;margin:0 auto}
+.tm{background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:10px 12px;display:grid;gap:4px;transition:transform .3s,box-shadow .3s}
+.tm.cur{border-color:var(--c);box-shadow:0 0 0 3px var(--c),0 0 26px var(--c);transform:translateY(-4px)}
+.tm .nm{display:flex;align-items:center;gap:8px;font-weight:700;background:none;padding:0;min-height:30px;text-align:left;border-radius:6px}
+.tm .sc{font:800 clamp(22px,2.6vw,34px)/1 Unbounded,sans-serif;color:var(--gold);font-variant-numeric:tabular-nums}
+.tm .pr{font-size:13px;color:var(--mut);min-height:1.2em}
+.tm .adj{display:flex;gap:6px}.tm .adj button{min-height:32px;padding:0 8px;font-size:13px;flex:1}
+.mw{position:fixed;inset:0;background:rgba(10,0,4,.72);display:grid;place-items:center;padding:16px;z-index:50;backdrop-filter:blur(3px)}
+.mw[hidden]{display:none}
+.card{background:linear-gradient(#4a1020,#2a0811);border:1px solid var(--line);border-radius:22px;padding:clamp(18px,3vw,32px);width:min(640px,100%);max-height:92vh;overflow:auto;box-shadow:0 30px 80px rgba(0,0,0,.6);text-align:center}
+.card h2{font:800 clamp(22px,3vw,34px)/1.1 Unbounded,sans-serif;margin:0 0 10px;text-wrap:balance}
+.card p{margin:8px 0 16px;color:var(--mut);font-size:17px}
+.card .row{justify-content:center;margin-top:12px}
+.opts{display:grid;gap:10px;margin-top:14px}.opts button,.opts div{min-height:54px;font-size:18px;text-align:left;padding:0 18px;display:flex;align-items:center;border-radius:12px;background:rgba(255,255,255,.11)}
+.opts .ok{background:#1fae7a}.opts .no{background:#c8364a}
+.box{width:130px;height:110px;margin:6px auto 14px;background:linear-gradient(135deg,#2b2b2b,#000);border-radius:10px;position:relative;box-shadow:0 14px 30px rgba(0,0,0,.6),inset 0 2px 0 #555}
+.box::before{content:"";position:absolute;left:-8px;right:-8px;top:-14px;height:26px;background:linear-gradient(#3a3a3a,#111);border-radius:8px}
+.box::after{content:"?";position:absolute;inset:0;display:grid;place-items:center;font:800 46px Unbounded,sans-serif;color:var(--gold)}
+.reveal{font:800 clamp(22px,3vw,30px)/1.2 Unbounded,sans-serif;color:var(--gold);margin:10px 0;overflow-wrap:anywhere}
+.set{text-align:left}.set h3{margin:18px 0 8px;font:700 17px Unbounded,sans-serif}.set small{color:var(--mut);display:block;margin-bottom:6px}
+.warn{background:rgba(255,201,77,.12);border:1px solid rgba(255,201,77,.4);border-radius:12px;padding:10px 12px;color:var(--gold);font-size:15px}
+.trow{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+input,textarea{font:16px Rubik,sans-serif;color:var(--ink);background:rgba(0,0,0,.3);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%}
+textarea{min-height:150px;resize:vertical;line-height:1.5}
+.trow input{flex:1}.trow button{flex:none;width:44px;padding:0}
+.rank{list-style:none;padding:0;margin:14px 0;display:grid;gap:8px;text-align:left}
+.rank li{display:flex;gap:10px;align-items:center;background:rgba(255,255,255,.06);border-radius:12px;padding:10px 14px;font-weight:700}
+.rank li span:last-child{margin-left:auto;color:var(--gold);font-family:Unbounded,sans-serif}
+.qr{background:#fff;border-radius:18px;padding:14px;width:min(380px,80vw,52vh);margin:8px auto;aspect-ratio:1}.qr svg{display:block;width:100%;height:100%}
+.qr.sm{width:180px}
+.link{font:600 15px Rubik,sans-serif;color:var(--teal);overflow-wrap:anywhere}
+.cf{position:fixed;top:-20px;width:10px;height:16px;z-index:60;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+#vstat{display:none;font-size:14px;color:var(--mut);padding:6px 12px;border-radius:999px;background:var(--panel)}
+#vstat.ok{color:var(--teal)}
+/* режим глядача (телефон) */
+.view .host{display:none!important}
+.view #vstat{display:inline-block}
+.view #spin{pointer-events:none;filter:none;opacity:1}
+.view .ctl{order:-1}
+.view .keys{grid-template-columns:repeat(11,minmax(0,1fr));gap:4px}.view .keys span{min-height:30px;font-size:12px;border-radius:6px}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}.wbox{width:min(100%,78vw,460px)}}
+@media(max-width:600px){.keys{grid-template-columns:repeat(8,minmax(0,1fr))}footer{grid-template-columns:repeat(2,minmax(0,1fr))}header .opt{display:none}.t{--s:clamp(24px,8.4vw,44px)}#board{gap:8px 16px}.word{gap:4px}}
+@media(prefers-reduced-motion:reduce){.t.n{animation:none}.tm{transition:none}}
+</style></head><body>
+<header>
+  <h1>Колесо <b>Слова</b></h1><span class="round" id="round"></span><span class="sp"></span>
+  <span id="vstat">Підключаємось до гри…</span>
+  <button data-a="share" id="netBtn" class="host">Телефони: 0</button>
+  <button data-a="settings" class="host">Налаштування</button>
+  <button data-a="sound" id="sndBtn" class="host opt">Звук: увімк.</button>
+  <button data-a="full" class="host opt">На весь екран</button>
+</header>
+<div id="hint"></div>
+<div id="ans" hidden></div>
+<div id="board"></div>
+<main>
+  <div class="wbox"><div class="ptr"></div><canvas id="wheel"></canvas><button id="spin" data-a="spin">КРУТИТИ</button></div>
+  <section class="ctl">
+    <div class="turn" id="turn"></div>
+    <div class="msg" id="msg"></div>
+    <div class="keys" id="keys"></div>
+    <div class="row host">
+      <button class="gold" data-a="word" id="wordBtn">Назвати слово</button>
+      <button data-a="pass" id="passBtn">Передати хід</button>
+      <button data-a="undo" id="undoBtn">Скасувати дію</button>
+      <button data-a="reveal" id="revBtn">Відкрити слово</button>
+    </div>
+  </section>
+</main>
+<footer id="teams"></footer>
+<div class="mw" id="mw" hidden><div class="card" id="mc"></div></div>
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+<script>
+{
+const AB='АБВГҐДЕЄЖЗИІЇЙКЛМНОПРСТУФХЦЧШЩЬЮЯ';
+const COLORS=['#ff5a6e','#ffb347','#3dd6c6','#5aa9ff','#c58bff','#ffe066','#7ee081','#ff8fc8'];
+const SECT=[
+ {t:'100',v:100,c:'#e63946'},{t:'Банкрут',k:'bank',c:'#1b1b1b',f:'#ff5a5a'},{t:'300',v:300,c:'#2a9d8f'},{t:'Шанс',k:'chance',c:'#3dd6c6',f:'#063631'},
+ {t:'500',v:500,c:'#f4a261'},{t:'×2',k:'x2',c:'#ff2e7e'},{t:'200',v:200,c:'#457b9d'},{t:'Ящик',k:'box',c:'#000',f:'#ffc94d'},
+ {t:'400',v:400,c:'#e76f51'},{t:'Пропуск',k:'skip',c:'#6d6d6d'},{t:'600',v:600,c:'#3a86ff'},{t:'+',k:'plus',c:'#fff6e6',f:'#2a0811'},
+ {t:'250',v:250,c:'#8ab17d'},{t:'Приз',k:'prize',c:'#ffc94d',f:'#3a2300'},{t:'800',v:800,c:'#d62839'},{t:'1000',v:1000,c:'#264653',f:'#ffc94d'}];
+const QUIZ=[
+ ['У якому віці Степан прийшов до церкви?','У півроку','У 17 років','У 10 років','У 5 років'],
+ ['Скільки днів і ночей лив дощ під час потопу?','40','7','12','100'],
+ ['Хто був першим царем Ізраїлю?','Саул','Давид','Соломон','Самуїл'],
+ ['Скільки апостолів обрав Ісус?','12','7','10','70'],
+ ['Яка перша книга Біблії?','Буття','Вихід','Псалми','Євангеліє від Матвія'],
+ ['Яка остання книга Біблії?',"Об'явлення",'Послання Юди','Малахії','Дії апостолів'],
+ ['Хто охрестив Ісуса в Йордані?','Іван Хреститель','Петро','Ілля','Андрій'],
+ ["Скільки хлібів було, коли Ісус нагодував п'ять тисяч людей?",'5','2','7','12'],
+ ["На кому Ісус в'їхав у Єрусалим?",'На осляті','На коні','На верблюді','Його несли учні'],
+ ['Скільки заповідей Бог дав Мойсею на скрижалях?','10','12','7','40'],
+ ['Хто написав більшість псалмів?','Давид','Соломон','Мойсей','Ісая'],
+ ['Хто з учнів ходив по воді назустріч Ісусу?','Петро','Іван','Яків','Тома'],
+ ['Скільки днів Ісус постив у пустелі?','40','3','7','12'],
+ ['Що Ісус перетворив на вино в Кані Галилейській?','Воду','Молоко','Олію','Оцет'],
+ ['Кого брати продали в Єгипет?','Йосипа','Веніямина','Мойсея','Аарона'],
+ ['Кого з пророків забрала на небо вогняна колісниця?','Іллю','Єлисея','Ісаю','Йону'],
+ ['Як звали матір пророка Самуїла?','Анна','Сарра','Ревека','Рахіль'],
+ ['Скільки книг у Новому Завіті?','27','39','66','12'],
+ ['Хто зрадив Ісуса за тридцять срібняків?','Юда Іскаріот','Петро','Тома','Пилат'],
+ ['Хто побудував ковчег?','Ной','Авраам','Мойсей','Яків'],
+ ['Яку тварину Самсон розірвав голими руками?','Лева','Ведмедя','Вовка','Бика']];
+const DEF_P=new TextDecoder().decode(Uint8Array.from(atob("==QK2oDNxACsQ3L0wCtsQbI0oAyuCbKgiDClAKOIvC9qCDiOwCdgRPY0BGthQDCsQLL0+C9uQHY0gwY0CGtlRfY09CtlRrL0wC9lQDCfg8K0iCtoQjJ0WCNIGCNIQCNlQLJ0QCNoQ/J0gYI0gAJ0TCtnQDK0eCNlQrglRfL0+CNgR7L00CNI4CNgR/L0gYZ0yCtvQrL0WGtsQ7L07CtvQfY0gMY08CtvQLY04CdsQ7L0/CNIzCtlRzL0+C9vQ7L00CNI+CtgRXY0gwivQPL0+CtgRDivQDY0/CNIwC9hRLY04CNgR/J0gwHIdCNmQ3J0vCNoQDJ0cCNkQHK0gkJ0YCdnQTJ0gCdlQHK0eC9mQjJ0cCtCFG9gRTJ0gkL04CtgR/Y0yCdoQDisQ7L0IGduQbZ03CNIyCtlR3L0HG9gRDCsQ3L0ggL07CtvQrL0gwivQLY0PGtsQHK0gwHIvCtpQjJ0dCtoQ/K0hCdlQTJ0iC9rQfynQrglRvL01CtgRHY0DG9vQDygRDCvQDL09C9jRLY0MG9uQfZ0wCNgRfL0WGNIyCNsQLL0wCNtQDygRrL09CNsQDY0+CdiRDysQ7L0RCNIDGtuQ/Y0gwCsQbL0HCNI8BCkQ3J0hCdlQHJ0VCdnQDCkQ3J0dCNkQzJ0KAL06CNjRLY0wCdsQDivQTL0g8Y0BGtsQPY09CNgRXL0yCtvQ/L0gYZ0goL0+CNtQDL0/CdgRDisQjL0CGNsQDY0CG9tQ7L0AGNI5CNuQrL0PGNIsAL09CNuQHY0g4L0AG9vQDCsQfY0CGNuQDY0fCNI8BSnQjJ0hCNIZCNmQ3J0UC9oQvJ0RCtCPGdvQ3L01C9uQLL0PG9JxCtnQDisQDL08CNuQDY0CGtvQDSvQDL0yCthQDyuQ7L0CGdgR7L0/CNsQDygRzL0+CtuQ/Y0gAL09CNIsIL0WGNgRLY0BGtnQDCfgEK0eCNnQLK0QC9nQrwgRLL0+CNgRDivQPL0+C9hR/Y0nIL01C9uQDivQTL0ggL07C9gR3L04CtuQDivQPL0+CtuQ/Y0gwiuQ7L0AGtvQDY0fCNI8BymQfI0YCdnQDJ0UCtCwCtsQLY0BGtgRDL0zCNsQHL0gUL09CNIwCNIsYZ0CGdgR7L0AGNtQPY08CNIwC9sQ7L0RCNIDGNIyCNuQHY0+CNgR/L0+C9vQDSuQjL06C9jRDCLAGNsQbK0gwHIdCtnQzJ0eC9mQ7J0hCtCBG9gRHY0GCNIPGdgRLL04CNtQ7L0AGNsQ3L0gUL00CNIs4L0CGdgRbZ0cCNI8BCnQTI0VC9mQTK0YCtkQrwgR/L0+CtgR7L0/CNIPG9uQHY0WG9vQDCvQTZ0+CdnQDytQDygRLY0WGtsQDL03CNI+C9sQ7L02CtvQHJ0goL0wCdvQfJ0gwHIQCtmQvJ0VCdoQXJ0SCtCwCdgRPY0BGthQDCuQLY04C9hRDL0xCtvQ/L0gEL0+CdiRDCL+CtsQXL0AGdtQTL0gAL09CNI3CtlRvL04CtsQDSuQjL06C9jRDCLAGNsQLY04CNnQDCfgkJ0VCdpQrJ0QC9lQrgjRXL0JGNsQDY0/CNI3CtlRDShRPY0CGdgRDL0/CNI5CNuQ3L0OGNIzCtlRzL01CNgRXL0/CNI+C9sQ7L06C9jRDCLMGdvQXL0CGdtQvL01CtkQDCfgQK0QCthQvJ0eC9kQrAvQXL0AG9gRHY0gMY06C9gRLL03CNI0CtlRLL0ggL07CNsQ/L0yCNI+C9sQ7L06C9jRDCuQ3L0WGtgRHY0gwivQLY0BGtlRzJ0gwHIdCtnQXK0YCNoQTI0".split("").reverse().join("")),c=>c.charCodeAt(0)));
+const DEF_BOX=`Шоколадка
+Пачка жуйок
+Кіндер-сюрприз
+Наліпки з біблійними віршами
+Брелок
+Право обрати пісню на прославлення
+Лимон (антиприз!)
+Купон: звільнення від прибирання після молодіжки`;
+const DEF_T=['Леви','Орли','Рибалки','Сіячі','Голуби'];
+const KEY='koleso-slova-v1',PFX='molodizhne-kolo-';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeMsg=s=>esc(s).replace(/&lt;(\/?)b&gt;/g,'<$1b>');
+const norm=s=>s.toUpperCase().replace(/[’`ʼ‘]/g,"'").replace(/\s+/g,' ').trim();
+const parseP=t=>t.split('\n').map(l=>{const [a,...h]=l.split('|');return{a:norm(a||''),h:h.join('|').trim()}}).filter(p=>[...p.a].some(c=>AB.includes(c)));
+const lines=t=>t.split('\n').map(x=>x.trim()).filter(Boolean);
+const rnd=(n,abc='abcdefghjkmnpqrstuvwxyz23456789')=>Array.from({length:n},()=>abc[Math.floor(Math.random()*abc.length)]).join('');
+const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const QS=new URLSearchParams(location.search),VROOM=(QS.get('room')||'').toLowerCase().replace(/[^a-z0-9-]/g,''),VKEY=QS.get('key')||'';
+const VIEW=!!VROOM;
+const fresh=(names=DEF_T,p=DEF_P,b=DEF_BOX)=>({teams:names.map((n,i)=>({n,c:COLORS[i%COLORS.length],s:0,p:[]})),cur:0,pz:parseP(p),pText:p,box:lines(b),pi:0,open:[],used:[],phase:'spin',sec:null,msg:'',qUsed:[],snd:true,ov:null});
+let S=null,first=false,V=null;
+if(!VIEW){
+ try{S=JSON.parse(ls.get(KEY))}catch(e){}
+ if(!S||!S.teams){S=fresh();first=true}
+ if(!['spin','letter','plus','won','end'].includes(S.phase))S.phase='spin';
+ S.ov=null;
+}else document.body.classList.add('view');
+let ROOM=ls.get('mlz-room')||rnd(5);ls.set('mlz-room',ROOM);
+const HKEY=ls.get('mlz-hkey')||rnd(10);ls.set('mlz-hkey',HKEY);
+const hist=[];const snap=()=>{hist.push(JSON.stringify(S));if(hist.length>80)hist.shift()};
+let spinning=false,rot=0;
+const team=()=>S.teams[S.cur];
+const ans=()=>S.pz[S.pi]?S.pz[S.pi].a:'';
+const say=h=>{S.msg=h};
+const tn=t=>`<b>«${esc(t.n)}»</b>`;
+const next=()=>{S.cur=(S.cur+1)%S.teams.length;S.phase='spin';S.sec=null};
+const solved=()=>[...ans()].every((c,i)=>!AB.includes(c)||S.open.includes(i));
+const base=location.origin+location.pathname;
+const viewURL=()=>`${base}?room=${ROOM}`, hostURL=()=>`${base}?room=${ROOM}&key=${HKEY}`;
+const qrSVG=u=>{if(!window.qrcode)return'<p>QR недоступний без інтернету</p>';const q=qrcode(0,'M');q.addData(u);q.make();return q.createSvgTag({cellSize:8,margin:2,scalable:true})};
+
+/* ===== мережа: ведучий роздає стан, телефони дивляться ===== */
+let peer=null,conns=[];
+const pub=full=>{const A0=[...ans()];return{t:'s',r:S.pi,rn:S.pz.length,h:(S.pz[S.pi]||{}).h||'',
+ b:A0.map((c,i)=>AB.includes(c)?(S.open.includes(i)?c:0):c),u:S.used,ph:S.phase,sec:S.sec,msg:S.msg,cur:S.cur,
+ tm:S.teams.map(t=>({n:t.n,c:t.c,s:t.s,p:t.p})),rot,ov:S.ov||null,a:full?ans():undefined}};
+function bcast(m){if(VIEW||!conns.length)return;let a,b;conns=conns.filter(c=>c.open);
+ conns.forEach(c=>{try{c.send(m||(c.isHost?(a=a||pub(true)):(b=b||pub(false))))}catch(e){}});netUI()}
+const netUI=()=>{const b=$('#netBtn');if(b)b.textContent=peer&&peer.open?`Телефони: ${conns.filter(c=>c.open&&!c.isHost).length}`:'Телефони: офлайн'};
+function startHost(){
+ if(!window.Peer){netUI();return}
+ try{peer&&peer.destroy()}catch(e){}
+ peer=new Peer(PFX+ROOM,{debug:0});
+ peer.on('open',netUI);
+ peer.on('connection',c=>{c.on('open',()=>{c.isHost=(c.metadata&&c.metadata.key)===HKEY;conns.push(c);try{c.send(pub(c.isHost))}catch(e){}netUI()});c.on('close',()=>{conns=conns.filter(x=>x!==c);netUI()})});
+ peer.on('disconnected',()=>{netUI();setTimeout(()=>{try{peer.reconnect()}catch(e){}},2000)});
+ peer.on('error',e=>{netUI();if(e.type==='unavailable-id'||e.type==='network'||e.type==='server-error')setTimeout(startHost,5000)});
+}
+let vconn=null,vtimer=null;
+const vstat=(t,ok)=>{const e=$('#vstat');e.textContent=t;e.classList.toggle('ok',!!ok)};
+function retry(ms=3000){clearTimeout(vtimer);vtimer=setTimeout(vconnect,ms)}
+function startView(){
+ if(!window.Peer){vstat('Немає інтернету. Оновіть сторінку.');return}
+ peer=new Peer({debug:0});
+ peer.on('open',vconnect);
+ peer.on('disconnected',()=>{vstat('Звʼязок втрачено, пробуємо ще…');setTimeout(()=>{try{peer.reconnect()}catch(e){}},2000)});
+ peer.on('error',e=>{if(e.type==='peer-unavailable'){vstat('Гра ще не запущена. Чекаємо на ведучого…');retry(4000)}else{vstat('Пробуємо підключитись…');retry(4000)}});
+}
+function vconnect(){
+ if(!peer||peer.destroyed)return;if(peer.disconnected){try{peer.reconnect()}catch(e){}return}
+ try{vconn&&vconn.close()}catch(e){}
+ const c=peer.connect(PFX+VROOM,{reliable:true,metadata:{key:VKEY}});vconn=c;
+ c.on('open',()=>{clearTimeout(vtimer);vstat(VKEY?'Ведучий · наживо':'Наживо',true)});
+ c.on('data',onData);
+ c.on('close',()=>{if(vconn===c){vstat('Звʼязок втрачено, пробуємо ще…');retry()}});
+}
+/* сторож: якщо звʼязок завис — перезапускаємо */
+let hostDown=0;
+setInterval(()=>{
+ if(!window.Peer)return;
+ if(VIEW){if(vconn&&vconn.open)return;if(peer&&peer.open&&!peer.disconnected)vconnect();else{try{peer&&peer.destroy()}catch(e){}startView()}}
+ else{if(peer&&peer.open){hostDown=0;return}if(++hostDown>=2){hostDown=0;startHost()}}
+},7000);
+document.addEventListener('visibilitychange',()=>{if(VIEW&&!document.hidden&&!(vconn&&vconn.open))retry(200)});
+function onData(m){
+ if(!m||typeof m!=='object')return;
+ if(m.t==='spin'){animSpin(m.st,m.tot,m.dur,null);return}
+ if(m.t==='s'){V=m;if(!spinning){rot=+m.rot||0;draw()}render()}
+}
+
+/* ===== звук ===== */
+let AC;const ac=()=>{if(VIEW||!S.snd)return null;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){return null}return AC};
+const tone=(f,d,ty='sine',v=.15,t0=0)=>{const a=ac();if(!a)return;const o=a.createOscillator(),g=a.createGain(),t=a.currentTime+t0;o.type=ty;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d+.02)};
+const tick=()=>tone(1500,.03,'square',.04),ding=()=>{tone(880,.25);tone(1320,.4,'sine',.12,.12)},buzz=()=>tone(130,.45,'sawtooth',.07),fanfare=()=>[523,659,784,1047,1319].forEach((f,i)=>tone(f,.4,'triangle',.13,i*.12));
+
+/* ===== колесо ===== */
+const cv=$('#wheel'),g=cv.getContext('2d'),N=SECT.length,A=2*Math.PI/N;
+const secAt=r=>Math.floor((((-Math.PI/2-r)%(2*Math.PI))+2*Math.PI)%(2*Math.PI)/A)%N;
+function draw(){
+ const W=cv.width,R=W/2;if(!W)return;g.clearRect(0,0,W,W);g.save();g.translate(R,R);
+ g.beginPath();g.arc(0,0,R*.99,0,7);const rim=g.createLinearGradient(-R,-R,R,R);rim.addColorStop(0,'#ffe08a');rim.addColorStop(.5,'#c98a12');rim.addColorStop(1,'#ffd25e');g.fillStyle=rim;g.fill();
+ for(let i=0;i<N*2;i++){const t=i*A/2+rot+A/4;g.beginPath();g.arc(Math.cos(t)*R*.945,Math.sin(t)*R*.945,R*.017,0,7);g.fillStyle=i%2?'#fffbe6':'#ff9a3c';g.fill()}
+ g.beginPath();g.arc(0,0,R*.905,0,7);g.fillStyle='#5a1020';g.fill();
+ SECT.forEach((s,i)=>{const a0=rot+i*A;g.beginPath();g.moveTo(0,0);g.arc(0,0,R*.89,a0,a0+A);g.closePath();g.fillStyle=s.c;g.fill();g.strokeStyle='rgba(255,255,255,.55)';g.lineWidth=Math.max(1,R*.006);g.stroke();
+  g.save();g.rotate(a0+A/2);g.textAlign='right';g.textBaseline='middle';g.fillStyle=s.f||'#fff';const fs=R*(s.t.length>4?.066:s.t.length>2?.085:.11);g.font=`800 ${fs}px Unbounded, Rubik, sans-serif`;g.fillText(s.t,R*.83,0);g.restore()});
+ const sh=g.createRadialGradient(-R*.3,-R*.35,R*.05,0,0,R*.9);sh.addColorStop(0,'rgba(255,255,255,.22)');sh.addColorStop(.6,'rgba(255,255,255,0)');sh.addColorStop(1,'rgba(0,0,0,.25)');g.beginPath();g.arc(0,0,R*.89,0,7);g.fillStyle=sh;g.fill();
+ g.restore()}
+const fit=()=>{const r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1;cv.width=cv.height=Math.round(r.width*d);draw()};
+const ro=new ResizeObserver(fit);ro.observe(cv);
+if(document.fonts)document.fonts.ready.then(draw);
+function animSpin(st,tot,dur,done){
+ spinning=true;const t0=performance.now();let last=secAt(st);
+ const f=now=>{const k=Math.min(1,(now-t0)/dur);rot=st+tot*(1-Math.pow(1-k,3.4));const si=secAt(rot);if(si!==last){tick();last=si}draw();
+  if(k<1)requestAnimationFrame(f);else{rot%=2*Math.PI;spinning=false;if(done)done(si);else render()}};
+ requestAnimationFrame(f)}
+function spin(){
+ if(VIEW||S.phase!=='spin'||spinning||!ans())return;ac();
+ const st=rot%(2*Math.PI),tot=Math.PI*2*(4+Math.random()*3)+Math.random()*Math.PI*2,dur=4300+Math.random()*1500;
+ bcast({t:'spin',st,tot,dur});animSpin(st,tot,dur,si=>land(SECT[si]));render()}
+
+function land(s){
+ snap();S.sec=s;const t=team();
+ if(s.v){S.phase='letter';say(`Сектор <b>${s.v}</b>. ${tn(t)}, називайте букву!`)}
+ else if(s.k==='x2'){S.phase='letter';say(`<b>×2!</b> Вгадаєте букву — рахунок команди подвоїться.`)}
+ else if(s.k==='bank'){t.s=0;buzz();say(`<b>Банкрут.</b> Очки ${tn(t)} згоріли, хід переходить далі.`);next()}
+ else if(s.k==='skip'){buzz();say(`<b>Пропуск ходу.</b> ${tn(t)} відпочиває.`);next()}
+ else if(s.k==='plus'){S.phase='plus';say(`<b>Плюс!</b> ${tn(t)} обирає будь-яку синю клітинку на табло — вона відкриється.`)}
+ else if(s.k==='chance')chance();
+ else if(s.k==='box')boxM();
+ else if(s.k==='prize')prizeM();
+ save();render()}
+
+function guess(L){
+ if(VIEW||S.phase!=='letter'||S.used.includes(L)||spinning)return;
+ const A0=[...ans()],all=A0.map((c,i)=>c===L?i:-1).filter(i=>i>=0),idx=all.filter(i=>!S.open.includes(i));
+ if(all.length&&!idx.length){say(`Буква «${L}» вже відкрита. Назвіть іншу.`);save();render();return}
+ snap();S.used.push(L);const t=team();
+ if(idx.length){S.open.push(...idx);let gain;
+  if(S.sec&&S.sec.k==='x2'){gain=Math.max(t.s,200);t.s+=gain}else{gain=(S.sec&&S.sec.v?S.sec.v:100)*idx.length;t.s+=gain}
+  ding();say(`Є буква <b>«${L}»</b>${idx.length>1?` — аж ${idx.length} шт.`:''}! ${tn(t)} +${gain}. Крутіть ще!`);S.phase='spin';S.sec=null;
+  if(solved()){S.phase='modal';setTimeout(()=>win(false),900)}}
+ else{buzz();say(`Букви <b>«${L}»</b> немає. Хід переходить.`);next()}
+ save();render()}
+
+function plusOpen(i){
+ if(S.phase!=='plus'||S.open.includes(i))return;snap();S.open.push(i);ding();
+ say(`Клітинку відкрито. ${tn(team())}, крутіть ще раз!`);S.phase='spin';S.sec=null;if(solved()){S.phase='modal';setTimeout(()=>win(false),900)}save();render()}
+
+/* ===== вікна ===== */
+const mw=$('#mw'),mc=$('#mc');
+const modal=(h,ov)=>{mc.innerHTML=h;mw.hidden=false;if(ov!==undefined)S.ov=ov;if(!VIEW){const b=mc.querySelector('button');if(b)b.focus()}};
+const close=()=>{mw.hidden=true;mc.innerHTML='';if(!VIEW&&S.ov){S.ov=null;bcast()}};
+let Q=null;
+function chance(){
+ S.phase='modal';if(S.qUsed.length>=QUIZ.length)S.qUsed=[];
+ let qi;do{qi=Math.floor(Math.random()*QUIZ.length)}while(S.qUsed.includes(qi));S.qUsed.push(qi);
+ const [q,...o]=QUIZ[qi];Q={ok:o[0],o:o.slice().sort(()=>Math.random()-.5),done:false};
+ modal(`<h2>Шанс!</h2><p>${tn(team())}, правильна відповідь дає <b>+500</b> і ще один оберт. Помилка — хід переходить.</p><div class="reveal" style="color:var(--ink);font-size:clamp(18px,2.4vw,24px)">${esc(q)}</div><div class="opts">${Q.o.map((x,i)=>`<button data-a="qa" data-i="${i}">${esc(x)}</button>`).join('')}</div><div class="row" id="qnext"></div>`,
+  {h:'Шанс!',t:`Питання для команди «${team().n}»`,q,o:Q.o})}
+function qa(b){
+ if(Q.done)return;Q.done=true;const pi=+b.dataset.i,pick=Q.o[pi],t=team(),oi=Q.o.indexOf(Q.ok);
+ mc.querySelectorAll('.opts button').forEach((x,i)=>{if(i===oi)x.classList.add('ok');else if(i===pi)x.classList.add('no')});
+ S.ov={...S.ov,ok:oi,bad:pi===oi?-1:pi};
+ if(pick===Q.ok){ding();t.s+=500;say(`Шанс використано! ${tn(t)} +500 і крутить ще раз.`);S.phase='spin';S.sec=null}
+ else{buzz();say(`Шанс не вдався. Правильно: <b>${esc(Q.ok)}</b>. Хід переходить.`);next()}
+ $('#qnext').innerHTML='<button class="pri" data-a="close">Далі</button>';$('#qnext button').focus();save();render()}
+function boxM(){S.phase='modal';modal(`<h2>Чорний ящик!</h2><div class="box"></div><p>${tn(team())} обирає: забрати ящик (у ньому справжній приз, але хід переходить) або відмовитись і грати за <b>500</b> очок за букву.</p><div class="row"><button class="gold" data-a="boxTake">Забрати ящик</button><button class="pri" data-a="boxPlay">Грати за 500</button></div>`,
+ {h:'Чорний ящик!',box:1,t:`Команда «${team().n}» вирішує: забрати ящик чи грати за 500`})}
+function boxTake(){
+ snap();const t=team();let item=null;if(S.box.length){const i=Math.floor(Math.random()*S.box.length);item=S.box.splice(i,1)[0]}
+ t.p.push(item||'Чорний ящик');fanfare();
+ modal(`<h2>Відкриваємо!</h2><div class="reveal">${item?esc(item):'Ведучий, відкривай ящик!'}</div><p>Приз отримує команда ${tn(t)}. Хід переходить далі.</p><div class="row"><button class="pri" data-a="close">Далі</button></div>`,
+  {h:'Відкриваємо ящик!',big:item||'Що ж там?..',t:`Приз отримує команда «${t.n}»`});
+ say(`${tn(t)} забрала чорний ящик.`);next();save();render()}
+function boxPlay(){S.sec={v:500};S.phase='letter';say(`${tn(team())} відмовилась від ящика. Буква коштує <b>500</b>!`);close();save();render()}
+function prizeM(){S.phase='modal';modal(`<h2>Сектор «Приз»</h2><p>${tn(team())} може забрати невеликий приз від ведучого (хід переходить) або грати далі за <b>300</b> очок за букву.</p><div class="row"><button class="gold" data-a="prizeTake">Забрати приз</button><button class="pri" data-a="prizePlay">Грати далі</button></div>`,
+ {h:'Сектор «Приз»',t:`Команда «${team().n}» вирішує: приз чи гра далі`})}
+function prizeTake(){snap();const t=team();t.p.push('Приз');fanfare();say(`${tn(t)} забрала приз. Хід переходить.`);next();close();save();render()}
+function prizePlay(){S.sec={v:300};S.phase='letter';say(`Граємо! Буква коштує <b>300</b>.`);close();save();render()}
+function wordM(){if(spinning||!['spin','letter','plus'].includes(S.phase))return;modal(`<h2>Команда ${tn(team())} називає слово</h2><p>Правильно — <b>+1000</b> і перемога в раунді. Помилка — хід переходить.</p><div class="row"><button class="pri" data-a="wordOk">Правильно</button><button class="red" data-a="wordNo">Неправильно</button><button data-a="close">Назад</button></div>`,
+ {h:'Називають слово!',t:`Команда «${team().n}» каже відповідь…`});bcast()}
+function wordOk(){snap();team().s+=1000;mw.hidden=true;win(true)}
+function wordNo(){snap();buzz();say(`Слово не вгадано. Хід переходить.`);next();close();save();render()}
+function win(byWord){
+ if(S.phase==='won')return;const A0=[...ans()];
+ S.open.push(...A0.map((c,i)=>i).filter(i=>AB.includes(A0[i])&&!S.open.includes(i)));S.phase='won';const t=team();say(`${tn(t)} відкрила слово!`);fanfare();confetti();
+ S.ov={h:'Слово відкрито!',big:ans(),t:`Перемогла в раунді команда «${t.n}»${byWord?' (+1000)':''}`,delay:1};save();render();
+ const last=S.pi>=S.pz.length-1;
+ setTimeout(()=>modal(`<h2>Слово відкрито!</h2><div class="reveal">${esc(ans())}</div><p>${byWord?'Назвала все слово':'Відкрила останню букву'} команда ${tn(t)}${byWord?' (+1000)':''}.</p>${rankHTML(S.teams)}<div class="row"><button class="pri" data-a="${last?'final':'nextRound'}">${last?'Підсумки гри':'Наступне слово'}</button><button data-a="close">Подивитись табло</button></div>`),900)}
+const rankHTML=tm=>`<ol class="rank">${[...tm].sort((a,b)=>b.s-a.s).map(t=>`<li><span class="dot" style="background:${esc(t.c)}"></span><span>${esc(t.n)}${t.p&&t.p.length?` · призів: ${t.p.length}`:''}</span><span>${+t.s||0}</span></li>`).join('')}</ol>`;
+function nextRound(){snap();S.pi++;S.open=[];S.used=[];S.sec=null;S.phase='spin';S.cur=(S.cur+1)%S.teams.length;say(`Раунд ${S.pi+1}. Починає ${tn(team())}.`);S.ov=null;close();save();render()}
+function final(){S.phase='end';const w=[...S.teams].sort((a,b)=>b.s-a.s)[0];fanfare();confetti();
+ modal(`<h2>Перемогла команда «${esc(w.n)}»!</h2><p>Усі слова відгадано. Підсумковий рахунок:</p>${rankHTML(S.teams)}<div class="row"><button class="pri" data-a="settings">Нова гра</button><button data-a="close">Закрити</button></div>`,{h:`Перемогла команда «${w.n}»!`,rank:1});save();render()}
+function confetti(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;for(let i=0;i<90;i++){const e=document.createElement('i');e.className='cf';e.style.left=Math.random()*100+'vw';e.style.background=COLORS[i%COLORS.length];e.style.animationDuration=2+Math.random()*2.5+'s';e.style.animationDelay=Math.random()*.6+'s';document.body.appendChild(e);setTimeout(()=>e.remove(),5500)}}
+function share(){modal(`<h2>Дивіться гру з телефона</h2><p>Наведіть камеру на QR-код. Гра оновлюватиметься наживо.</p><div class="qr">${qrSVG(viewURL())}</div><div class="link">${esc(viewURL())}</div><p>Підключено телефонів: <b>${conns.filter(c=>c.open&&!c.isHost).length}</b>${peer&&peer.open?'':' · <b>немає звʼязку з сервером</b>'}</p><div class="row"><button class="pri" data-a="close">Закрити</button></div>`)}
+
+/* ===== налаштування ===== */
+let D=null,confirmNew=false;
+function settings(){D={t:S.teams.map(t=>t.n),p:S.pText,b:S.box.join('\n'),r:ROOM};confirmNew=false;setM()}
+function readD(){if(!D)return;D.t=[...mc.querySelectorAll('.tn')].map(x=>x.value);D.p=$('#sp').value;D.b=$('#sb').value;D.r=$('#sr').value}
+function setM(){modal(`<div class="set"><h2>Налаштування гри</h2>
+ <div class="warn">Тут видно всі відповіді. Відкривайте це вікно, коли проєктор показує інший екран (або до початку).</div>
+ <h3>Команди (${D.t.length})</h3><small>Від 2 до 8 команд. Порядок = порядок ходів.</small>
+ ${D.t.map((n,i)=>`<div class="trow"><span class="dot" style="background:${COLORS[i%COLORS.length]}"></span><input class="tn" value="${esc(n)}" aria-label="Назва команди ${i+1}" maxlength="24"><button data-a="delT" data-i="${i}" aria-label="Видалити команду" ${D.t.length<=2?'disabled':''}>✕</button></div>`).join('')}
+ <button data-a="addT" ${D.t.length>=8?'disabled':''}>+ Додати команду</button>
+ <h3>Слова</h3><small>Один рядок = одне слово або фраза. Формат: ВІДПОВІДЬ | підказка. Апостроф і пробіли можна.</small><textarea id="sp" spellcheck="false">${esc(D.p)}</textarea>
+ <h3>Що лежить у чорних ящиках</h3><small>По одному на рядок. Коли команда забирає ящик, гра навмання показує один із цих призів і викреслює його. Порожньо — гра просто скаже «відкривай ящик».</small><textarea id="sb" style="min-height:110px">${esc(D.b)}</textarea>
+ <h3>Код кімнати для телефонів</h3><small>Від нього залежить QR-код. Зробіть свій (латиниця й цифри, напр. <b>youth2026</b>) — тоді QR можна роздрукувати один раз і він працюватиме щотижня.</small><input id="sr" value="${esc(D.r)}" maxlength="24" autocomplete="off">
+ <h3>Шпаргалка для телефона ведучого</h3><small>Відскануйте своїм телефоном: там буде гра <b>і відповідь</b> на поточне слово. Нікому не показуйте.</small>
+ <div class="qr sm">${qrSVG(hostURL())}</div>
+ <div class="row"><button class="pri" data-a="applyS">Зберегти й продовжити</button><button class="red" data-a="newGame">${confirmNew?'Точно? Рахунок обнулиться':'Почати нову гру'}</button>${first?'':'<button data-a="close">Закрити</button>'}</div></div>`)}
+function applyS(){
+ readD();const pz=parseP(D.p);if(!pz.length){alertIn('Додайте хоча б одне слово.');return}
+ snap();const names=D.t.map((n,i)=>n.trim()||`Команда ${i+1}`);
+ S.teams=names.map((n,i)=>S.teams[i]?{...S.teams[i],n,c:COLORS[i%COLORS.length]}:{n,c:COLORS[i%COLORS.length],s:0,p:[]});
+ if(S.cur>=S.teams.length)S.cur=0;const old=ans();S.pz=pz;S.pText=D.p;S.box=lines(D.b);
+ if(S.pi>=pz.length)S.pi=pz.length-1;if(ans()!==old){S.open=[];S.used=[];S.phase='spin';S.sec=null}
+ if(first){say(`Поїхали! Першою крутить ${tn(team())}.`);first=false}
+ setRoom(D.r);close();save();render()}
+function setRoom(r){r=(r||'').toLowerCase().replace(/[^a-z0-9-]/g,'').slice(0,24);if(r.length<3||r===ROOM)return;ROOM=r;ls.set('mlz-room',r);conns=[];startHost()}
+function newGame(){
+ readD();if(!confirmNew&&!first){confirmNew=true;setM();return}
+ const pz=parseP(D.p);if(!pz.length){alertIn('Додайте хоча б одне слово.');return}
+ snap();const snd=S.snd;S=fresh(D.t.map((n,i)=>n.trim()||`Команда ${i+1}`),D.p,D.b);S.snd=snd;first=false;say(`Нова гра! Першою крутить ${tn(team())}.`);setRoom(D.r);close();save();render()}
+const alertIn=m=>{let e=mc.querySelector('.err');if(!e){e=document.createElement('p');e.className='err';e.style.color='#ff8a8a';mc.querySelector('.set').appendChild(e)}e.textContent=m};
+const save=()=>{if(VIEW)return;ls.set(KEY,JSON.stringify(S));bcast()};
+
+/* ===== дії ===== */
+const ACT={spin,settings,close,qa,boxTake,boxPlay,prizeTake,prizePlay,word:wordM,wordOk,wordNo,nextRound,final,applyS,newGame,share,
+ addT(){readD();D.t.push('');setM();const l=mc.querySelectorAll('.tn');l[l.length-1].focus()},
+ delT(b){readD();D.t.splice(+b.dataset.i,1);setM()},
+ key(b){guess(b.dataset.l)},
+ pass(){if(spinning||!['spin','letter','plus'].includes(S.phase))return;snap();say(`Хід передано.`);next();save();render()},
+ undo(){if(spinning||!hist.length)return;S=JSON.parse(hist.pop());S.ov=null;mw.hidden=true;if(S.phase==='modal')S.phase='spin';save();render()},
+ reveal(){if(spinning||!ans()||S.phase==='won'||S.phase==='end')return;snap();const A0=[...ans()];S.open.push(...A0.map((c,i)=>i).filter(i=>AB.includes(A0[i])&&!S.open.includes(i)));S.phase='won';say(`Ведучий відкрив слово.`);
+  const last=S.pi>=S.pz.length-1;modal(`<h2>Відповідь</h2><div class="reveal">${esc(ans())}</div><div class="row"><button class="pri" data-a="${last?'final':'nextRound'}">${last?'Підсумки гри':'Наступне слово'}</button><button data-a="close">Закрити</button></div>`,{h:'Відповідь',big:ans()});save();render()},
+ adj(b){snap();S.teams[+b.dataset.i].s+=+b.dataset.v;save();render()},
+ setCur(b){if(spinning)return;snap();S.cur=+b.dataset.i;if(S.phase==='letter'||S.phase==='plus'){S.phase='spin';S.sec=null}say(`Хід у ${tn(team())}.`);save();render()},
+ sound(){S.snd=!S.snd;save();render()},
+ full(){const d=document;try{(d.fullscreenElement?d.exitFullscreen():d.documentElement.requestFullscreen()).catch(()=>{})}catch(e){}},
+ tile(b){plusOpen(+b.dataset.i)}};
+if(!VIEW){
+ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled&&ACT[b.dataset.a])ACT[b.dataset.a](b)});
+ document.addEventListener('keydown',e=>{
+  if(e.target.closest('input,textarea')||e.metaKey||e.ctrlKey||e.altKey)return;
+  if(!mw.hidden){if(e.key==='Escape'&&!first&&S.phase!=='modal')close();return}
+  if(e.key===' '||e.key==='Enter'){if(e.target.tagName!=='BUTTON'||e.target.id==='spin'){e.preventDefault();spin()}}
+  const L=e.key.toUpperCase();if(L.length===1&&AB.includes(L))guess(L)});
+}
+
+/* ===== малювання (спільне для ведучого і телефонів) ===== */
+let prevB=null,prevR=-1,lastOv='';
+function render(){
+ const v=VIEW?V:pub(false);
+ if(!v){$('#hint').textContent='Підключаємось до гри…';return}
+ $('#round').textContent=v.rn?`Раунд ${Math.min(v.r+1,v.rn)} з ${v.rn}`:'';
+ $('#hint').textContent=v.h||'Відгадайте слово';
+ const an=$('#ans');an.hidden=!v.a;an.textContent=v.a?`Відповідь: ${v.a}`:'';
+ const b=Array.isArray(v.b)?v.b:[],same=prevB&&prevR===v.r&&prevB.length===b.length;let k=0,h='',w='';
+ b.forEach((c,i)=>{if(c===' '){h+=`<div class="word">${w}</div>`;w='';return}
+  const hid=c===0,isL=hid||AB.includes(c),nw=same&&prevB[i]===0&&!hid;
+  w+=`<div class="t${isL?(hid?'':' o'):' sym'}${nw?' n':''}"${nw?` style="animation-delay:${(k++)*.18}s"`:''}${hid&&!VIEW?` data-a="tile" data-i="${i}"`:''}>${hid?'':esc(c)}</div>`});
+ h+=`<div class="word">${w}</div>`;const bd=$('#board');bd.innerHTML=h;bd.classList.toggle('plus',v.ph==='plus');prevB=b;prevR=v.r;
+ const tm=Array.isArray(v.tm)?v.tm:[],t=tm[v.cur]||{n:'',c:'#fff'},busy=spinning||v.ph==='modal';
+ const st={spin:'Крутіть колесо',letter:'Називайте букву',plus:'Оберіть клітинку',won:'Слово відкрито',end:'Гру завершено',modal:'Увага!'}[v.ph]||'';
+ const sv=v.sec&&+v.sec.v;
+ $('#turn').innerHTML=`<span class="chip"><span class="dot" style="background:${esc(t.c)}"></span>${esc(t.n)}</span><span class="sec">${spinning?'Крутиться…':v.ph==='letter'&&sv?sv+' за букву':v.ph==='letter'&&v.sec&&v.sec.k==='x2'?'×2':st}</span>`;
+ $('#msg').innerHTML=v.msg?safeMsg(v.msg):(VIEW?'Стежте за грою тут. Керує ведучий.':'Натисніть <b>КРУТИТИ</b> або пробіл. Букви можна натискати і на клавіатурі.');
+ const used=Array.isArray(v.u)?v.u:[];
+ $('#keys').innerHTML=[...AB].map(L=>{const u=used.includes(L);return VIEW?`<span class="${u?'u':''}">${L}</span>`:`<button data-a="key" data-l="${L}" class="${u?'u':''}" ${u||v.ph!=='letter'||busy?'disabled':''} aria-label="Буква ${L}">${L}</button>`}).join('');
+ $('#teams').innerHTML=tm.map((x,i)=>`<div class="tm${i===v.cur?' cur':''}" style="--c:${esc(x.c)}"><button class="nm" ${VIEW?'tabindex="-1"':`data-a="setCur" data-i="${i}" title="Передати хід цій команді"`}><span class="dot" style="background:${esc(x.c)}"></span>${esc(x.n)}</button><div class="sc">${+x.s||0}</div><div class="pr">${x.p&&x.p.length?'Призи: '+x.p.map(esc).join(', '):''}</div><div class="adj host"><button data-a="adj" data-i="${i}" data-v="-100" aria-label="Мінус 100">−100</button><button data-a="adj" data-i="${i}" data-v="100" aria-label="Плюс 100">+100</button></div></div>`).join('');
+ if(VIEW){viewOv(v);return}
+ $('#spin').disabled=S.phase!=='spin'||busy||!ans();
+ $('#wordBtn').disabled=$('#passBtn').disabled=busy||!['spin','letter','plus'].includes(S.phase);
+ $('#undoBtn').disabled=spinning||!hist.length;$('#revBtn').disabled=busy||S.phase==='won'||S.phase==='end';
+ $('#sndBtn').textContent=`Звук: ${S.snd?'увімк.':'вимк.'}`;netUI()}
+function viewOv(v){
+ const o=v.ov,key=JSON.stringify(o);if(key===lastOv)return;lastOv=key;
+ if(!o){mw.hidden=true;mc.innerHTML='';return}
+ const show=()=>{if(lastOv!==key)return;mc.innerHTML=`<h2>${esc(o.h)}</h2>${o.box?'<div class="box"></div>':''}${o.big?`<div class="reveal">${esc(o.big)}</div>`:''}${o.q?`<div class="reveal" style="color:var(--ink);font-size:20px">${esc(o.q)}</div>`:''}${Array.isArray(o.o)?`<div class="opts">${o.o.map((x,i)=>`<div class="${i===o.ok?'ok':i===o.bad?'no':''}">${esc(x)}</div>`).join('')}</div>`:''}${o.t?`<p>${esc(o.t)}</p>`:''}${o.rank?rankHTML(v.tm||[]):''}`;mw.hidden=false};
+ o.delay?setTimeout(show,900):show();
+ if(o.h&&(o.h.startsWith('Слово')||o.rank))confetti()}
+mw.addEventListener('click',e=>{if(VIEW&&e.target===mw){mw.hidden=true}});
+
+render();
+if(VIEW)startView();else{startHost();if(first)settings()}
+}
+</script>
+</body></html>
