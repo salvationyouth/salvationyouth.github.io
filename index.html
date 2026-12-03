@@ -264,7 +264,8 @@ function onData(m){
 let AC;const ac=()=>{if(VIEW||!S.snd)return null;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){return null}return AC};
 const tone=(f,d,ty='sine',v=.15,t0=0)=>{const a=ac();if(!a)return;const o=a.createOscillator(),g=a.createGain(),t=a.currentTime+t0;o.type=ty;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d+.02)};
 /* голос Степана: файли zvuky/<назва>.m4a; якщо файлу нема — тиша */
-let VA=null;const voice=(n,p=1,d=0)=>{if(VIEW||!S.snd||Math.random()>p)return;setTimeout(()=>{try{VA&&VA.pause();VA=new Audio(`zvuky/${n}.m4a`);VA.play().catch(()=>{})}catch(e){}},d)};
+/* always=true — грає завжди (старт, фінал, питання про Степана); інакше приблизно раз на 2–3 моменти і не частіше ніж раз на 40 с */
+let VA=null,lastV=0;const voice=(n,always=false,d=0)=>{if(VIEW||!S.snd)return;if(!always&&(Date.now()-lastV<40000||Math.random()>.4))return;setTimeout(()=>{try{VA&&VA.pause();const a=new Audio(`zvuky/${n}.m4a`);a.onplaying=()=>{lastV=Date.now()};VA=a;a.play().catch(()=>{})}catch(e){}},d)};
 const tick=()=>tone(1500,.03,'square',.04),ding=()=>{tone(880,.25);tone(1320,.4,'sine',.12,.12)},buzz=()=>tone(130,.45,'sawtooth',.07),fanfare=()=>[523,659,784,1047,1319].forEach((f,i)=>tone(f,.4,'triangle',.13,i*.12));
 
 /* ===== колесо ===== */
@@ -290,16 +291,16 @@ function animSpin(st,tot,dur,done){
 function spin(){
  if(VIEW||S.phase!=='spin'||spinning||!ans())return;ac();
  const st=rot%(2*Math.PI),tot=Math.PI*2*(4+Math.random()*3)+Math.random()*Math.PI*2,dur=4300+Math.random()*1500;
- if(!S.started){S.started=1;voice('start')}
+ if(!S.started){S.started=1;voice('start',true)}
  bcast({t:'spin',st,tot,dur});animSpin(st,tot,dur,si=>land(SECT[si]));render()}
 
 function land(s){
  snap();S.sec=s;const t=team();
  if(s.v){S.phase='letter';say(`Сектор <b>${s.v}</b>. ${tn(t)}, називайте букву!`)}
- else if(s.k==='x2'){S.phase='letter';say(`<b>×2!</b> Вгадаєте букву — рахунок команди подвоїться.`)}
- else if(s.k==='bank'){t.s=0;buzz();voice('bankrut',.5,600);say(`<b>Банкрут.</b> Очки ${tn(t)} згоріли, хід переходить далі.`);next()}
- else if(s.k==='skip'){buzz();say(`<b>Пропуск ходу.</b> ${tn(t)} відпочиває.`);next()}
- else if(s.k==='plus'){S.phase='plus';say(`<b>Плюс!</b> ${tn(t)} обирає будь-яку синю клітинку на табло — вона відкриється.`)}
+ else if(s.k==='x2'){S.phase='letter';voice('x2',false,300);say(`<b>×2!</b> Вгадаєте букву — рахунок команди подвоїться.`)}
+ else if(s.k==='bank'){t.s=0;buzz();voice('bankrut',false,600);say(`<b>Банкрут.</b> Очки ${tn(t)} згоріли, хід переходить далі.`);next()}
+ else if(s.k==='skip'){buzz();voice('propusk',false,600);say(`<b>Пропуск ходу.</b> ${tn(t)} відпочиває.`);next()}
+ else if(s.k==='plus'){S.phase='plus';voice('plus',false,300);say(`<b>Плюс!</b> ${tn(t)} обирає будь-яку синю клітинку на табло — вона відкриється.`)}
  else if(s.k==='chance')chance();
  else if(s.k==='box')boxM();
  else if(s.k==='prize')prizeM();
@@ -315,7 +316,7 @@ function guess(L){
   if(S.sec&&S.sec.k==='x2'){gain=Math.max(t.s,200);t.s+=gain}else{gain=(S.sec&&S.sec.v?S.sec.v:100)*idx.length;t.s+=gain}
   ding();say(`Є буква <b>«${L}»</b>${idx.length>1?` — аж ${idx.length} шт.`:''}! ${tn(t)} +${gain}. Крутіть ще!`);S.phase='spin';S.sec=null;
   if(solved()){S.phase='modal';setTimeout(()=>win(false),900)}}
- else{buzz();say(`Букви <b>«${L}»</b> немає. Хід переходить.`);next()}
+ else{buzz();voice('nemaye',false,600);say(`Букви <b>«${L}»</b> немає. Хід переходить.`);next()}
  save();render()}
 
 function plusOpen(i){
@@ -331,7 +332,7 @@ function chance(){
  S.phase='modal';if(S.qUsed.length>=QUIZ.length)S.qUsed=[];
  const sti=QUIZ.findIndex(x=>x[0].includes('Степан'));if(S.egg&&sti>=0&&!S.qUsed.includes(sti))S.qUsed.push(sti);if(S.qUsed.length>=QUIZ.length)S.qUsed=S.egg&&sti>=0?[sti]:[];
  let qi;do{qi=Math.floor(Math.random()*QUIZ.length)}while(S.qUsed.includes(qi));S.qUsed.push(qi);if(qi===sti)S.egg=1;
- const [q,...o]=QUIZ[qi];Q={ok:o[0],o:o.slice().sort(()=>Math.random()-.5),done:false,st:q.includes('Степан')};
+ const [q,...o]=QUIZ[qi];Q={ok:o[0],o:o.slice().sort(()=>Math.random()-.5),done:false,st:q.includes('Степан'),qi};
  const h2=Q.st?'Ексклюзивний шанс!':'Шанс!',sub=Q.st?`Увага, ексклюзив! ${tn(team())}, правильна відповідь дає <b>+500</b> і ще один оберт.`:`${tn(team())}, правильна відповідь дає <b>+500</b> і ще один оберт. Помилка — хід переходить.`;
  modal(`<h2>${h2}</h2><p>${sub}</p><div class="reveal" style="color:var(--ink);font-size:clamp(18px,2.4vw,24px)">${esc(q)}</div><div class="opts">${Q.o.map((x,i)=>`<button data-a="qa" data-i="${i}">${esc(x)}</button>`).join('')}</div><p id="qfun" hidden></p><div class="row" id="qnext"></div>`,
   {h:h2,t:Q.st?`Ексклюзивне питання для команди «${team().n}»`:`Питання для команди «${team().n}»`,q,o:Q.o})}
@@ -339,11 +340,12 @@ function qa(b){
  if(Q.done)return;Q.done=true;const pi=+b.dataset.i,pick=Q.o[pi],t=team(),oi=Q.o.indexOf(Q.ok);
  mc.querySelectorAll('.opts button').forEach((x,i)=>{if(i===oi)x.classList.add('ok');else if(i===pi)x.classList.add('no')});
  S.ov={...S.ov,ok:oi,bad:pi===oi?-1:pi};
- if(Q.st){const fun=pick===Q.ok?'Так! Степана принесли до церкви ще в пелюшках, у півроку.':'Ні! Степана принесли до церкви ще в пелюшках, у півроку.';if(pick!==Q.ok)voice('nepravylno-pro-mene',1,400);const f=$('#qfun');f.textContent=fun;f.hidden=false;S.ov={...S.ov,t:fun}}
+ if(Q.st){const fun=pick===Q.ok?'Так! Степана принесли до церкви ще в пелюшках, у півроку.':'Ні! Степана принесли до церкви ще в пелюшках, у півроку.';voice(pick===Q.ok?'pravylno-pro-mene':'nepravylno-pro-mene',true,400);const f=$('#qfun');f.textContent=fun;f.hidden=false;S.ov={...S.ov,t:fun}}
+ if(!Q.st)voice('shans-'+Q.qi,false,500);
  if(pick===Q.ok){ding();t.s+=500;say(Q.st?`Правильно, Степан у церкві з пелюшок! ${tn(t)} +500 і крутить ще раз.`:`Шанс використано! ${tn(t)} +500 і крутить ще раз.`);S.phase='spin';S.sec=null}
  else{buzz();say(Q.st?`Ні, Степан у церкві з півроку! Хід переходить.`:`Шанс не вдався. Правильно: <b>${esc(Q.ok)}</b>. Хід переходить.`);next()}
  $('#qnext').innerHTML='<button class="pri" data-a="close">Далі</button>';$('#qnext button').focus();save();render()}
-function boxM(){S.phase='modal';modal(`<h2>Чорний ящик!</h2><div class="box"></div><p>${tn(team())} обирає: забрати ящик (у ньому справжній приз, але хід переходить) або відмовитись і грати за <b>500</b> очок за букву.</p><div class="row"><button class="gold" data-a="boxTake">Забрати ящик</button><button class="pri" data-a="boxPlay">Грати за 500</button></div>`,
+function boxM(){S.phase='modal';voice('yashchyk',false,300);modal(`<h2>Чорний ящик!</h2><div class="box"></div><p>${tn(team())} обирає: забрати ящик (у ньому справжній приз, але хід переходить) або відмовитись і грати за <b>500</b> очок за букву.</p><div class="row"><button class="gold" data-a="boxTake">Забрати ящик</button><button class="pri" data-a="boxPlay">Грати за 500</button></div>`,
  {h:'Чорний ящик!',box:1,t:`Команда «${team().n}» вирішує: забрати ящик чи грати за 500`})}
 function boxTake(){
  snap();const t=team();let item=null;if(S.box.length){const i=Math.floor(Math.random()*S.box.length);item=S.box.splice(i,1)[0]}
@@ -352,7 +354,7 @@ function boxTake(){
   {h:'Відкриваємо ящик!',big:item||'Що ж там?..',t:`Приз отримує команда «${t.n}»`});
  say(`${tn(t)} забрала чорний ящик.`);next();save();render()}
 function boxPlay(){S.sec={v:500};S.phase='letter';say(`${tn(team())} відмовилась від ящика. Буква коштує <b>500</b>!`);close();save();render()}
-function prizeM(){S.phase='modal';modal(`<h2>Сектор «Приз»</h2><p>${tn(team())} може забрати невеликий приз від ведучого (хід переходить) або грати далі за <b>300</b> очок за букву.</p><div class="row"><button class="gold" data-a="prizeTake">Забрати приз</button><button class="pri" data-a="prizePlay">Грати далі</button></div>`,
+function prizeM(){S.phase='modal';voice('pryz',false,300);modal(`<h2>Сектор «Приз»</h2><p>${tn(team())} може забрати невеликий приз від ведучого (хід переходить) або грати далі за <b>300</b> очок за букву.</p><div class="row"><button class="gold" data-a="prizeTake">Забрати приз</button><button class="pri" data-a="prizePlay">Грати далі</button></div>`,
  {h:'Сектор «Приз»',t:`Команда «${team().n}» вирішує: приз чи гра далі`})}
 function prizeTake(){snap();const t=team();t.p.push('Приз');fanfare();say(`${tn(t)} забрала приз. Хід переходить.`);next();close();save();render()}
 function prizePlay(){S.sec={v:300};S.phase='letter';say(`Граємо! Буква коштує <b>300</b>.`);close();save();render()}
@@ -362,13 +364,13 @@ function wordOk(){snap();team().s+=1000;mw.hidden=true;win(true)}
 function wordNo(){snap();buzz();say(`Слово не вгадано. Хід переходить.`);next();close();save();render()}
 function win(byWord){
  if(S.phase==='won')return;const A0=[...ans()];
- S.open.push(...A0.map((c,i)=>i).filter(i=>AB.includes(A0[i])&&!S.open.includes(i)));S.phase='won';const t=team();say(`${tn(t)} відкрила слово!`);fanfare();confetti();
+ S.open.push(...A0.map((c,i)=>i).filter(i=>AB.includes(A0[i])&&!S.open.includes(i)));S.phase='won';const t=team();say(`${tn(t)} відкрила слово!`);fanfare();confetti();voice('slovo',false,1300);
  S.ov={h:'Слово відкрито!',big:ans(),t:`Перемогла в раунді команда «${t.n}»${byWord?' (+1000)':''}`,delay:1};save();render();
  const last=S.pi>=S.pz.length-1;
  setTimeout(()=>modal(`<h2>Слово відкрито!</h2><div class="reveal">${esc(ans())}</div><p>${byWord?'Назвала все слово':'Відкрила останню букву'} команда ${tn(t)}${byWord?' (+1000)':''}.</p>${rankHTML(S.teams)}<div class="row"><button class="pri" data-a="${last?'final':'nextRound'}">${last?'Підсумки гри':'Наступне слово'}</button><button data-a="close">Подивитись табло</button>${last?'':'<button data-a="final">Завершити гру</button>'}</div>`),900)}
 const rankHTML=tm=>`<ol class="rank">${[...tm].sort((a,b)=>b.s-a.s).map(t=>`<li><span class="dot" style="background:${esc(t.c)}"></span><span>${esc(t.n)}${t.p&&t.p.length?` · призів: ${t.p.length}`:''}</span><span>${+t.s||0}</span></li>`).join('')}</ol>`;
 function nextRound(){snap();S.pi++;S.open=[];S.used=[];S.sec=null;S.phase='spin';S.cur=(S.cur+1)%S.teams.length;say(`Раунд ${S.pi+1}. Починає ${tn(team())}.`);S.ov=null;close();save();render()}
-function final(){S.phase='end';const w=[...S.teams].sort((a,b)=>b.s-a.s)[0];fanfare();confetti();voice('final',1,1500);
+function final(){S.phase='end';const w=[...S.teams].sort((a,b)=>b.s-a.s)[0];fanfare();confetti();voice('final',true,1500);
  modal(`<h2>Перемогла команда «${esc(w.n)}»!</h2><p>Гру завершено. Підсумковий рахунок:</p>${rankHTML(S.teams)}<p class="by">${BY}</p><div class="row"><button class="pri" data-a="reset">Нова гра</button><button data-a="close">Закрити</button></div>`,{h:`Перемогла команда «${w.n}»!`,rank:1});save();render()}
 function confetti(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;for(let i=0;i<90;i++){const e=document.createElement('i');e.className='cf';e.style.left=Math.random()*100+'vw';e.style.background=COLORS[i%COLORS.length];e.style.animationDuration=2+Math.random()*2.5+'s';e.style.animationDelay=Math.random()*.6+'s';document.body.appendChild(e);setTimeout(()=>e.remove(),5500)}}
 function share(){modal(`<h2>Дивіться гру з телефона</h2><p>Наведіть камеру на QR-код. Гра оновлюватиметься наживо.</p><div class="qr">${qrSVG(viewURL())}</div><div class="link">${esc(viewURL())}</div><p>Підключено телефонів: <b>${conns.filter(c=>c.open&&!c.isHost).length}</b>${peer&&peer.open?'':' · <b>немає звʼязку з сервером</b>'}</p><div class="row"><button class="pri" data-a="close">Закрити</button></div>`)}
