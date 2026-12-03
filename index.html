@@ -22,6 +22,7 @@ button:disabled{opacity:.33;cursor:default}
 header{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:12px max(3vw,14px) 4px}
 h1{font:800 clamp(20px,2.4vw,30px)/1.05 Unbounded,sans-serif;margin:0}h1 b{color:var(--gold)}
 .round{color:var(--mut);font-size:15px}.sp{flex:1}
+header .blink{display:inline-flex;align-items:center;min-height:40px;padding:0 16px;border-radius:12px;background:rgba(255,255,255,.11);color:inherit;text-decoration:none;font-size:14px}
 header button{min-height:40px;font-size:14px}
 #netBtn{background:rgba(61,214,198,.18);color:var(--teal);font-weight:700}
 #hint{font:600 clamp(18px,2.1vw,28px)/1.25 Unbounded,sans-serif;text-align:center;margin:6px auto 12px;padding:0 max(3vw,14px);max-width:1100px;text-wrap:balance}
@@ -100,7 +101,9 @@ textarea{min-height:150px;resize:vertical;line-height:1.5}
   <h1>Колесо <b>Слова</b></h1><span class="round" id="round"></span><span class="sp"></span>
   <span id="vstat">Підключаємось до гри…</span>
   <button data-a="share" id="netBtn" class="host">Телефони: 0</button>
+  <button data-a="reset" class="host">Нова гра</button>
   <button data-a="settings" class="host">Налаштування</button>
+  <a class="host opt blink" href="instrukciya.html" target="_blank" rel="noopener">Інструкція</a>
   <button data-a="sound" id="sndBtn" class="host opt">Звук: увімк.</button>
   <button data-a="full" class="host opt">На весь екран</button>
 </header>
@@ -177,7 +180,7 @@ const rnd=(n,abc='abcdefghjkmnpqrstuvwxyz23456789')=>Array.from({length:n},()=>a
 const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 const QS=new URLSearchParams(location.search),VROOM=(QS.get('room')||'').toLowerCase().replace(/[^a-z0-9-]/g,''),VKEY=QS.get('key')||'';
 const VIEW=!!VROOM;
-const fresh=(names=DEF_T,p=DEF_P,b=DEF_BOX)=>({teams:names.map((n,i)=>({n,c:COLORS[i%COLORS.length],s:0,p:[]})),cur:0,pz:parseP(p),pText:p,box:lines(b),pi:0,open:[],used:[],phase:'spin',sec:null,msg:'',qUsed:[],snd:true,ov:null});
+const fresh=(names=DEF_T,p=DEF_P,b=DEF_BOX)=>({teams:names.map((n,i)=>({n,c:COLORS[i%COLORS.length],s:0,p:[]})),cur:0,pz:parseP(p),pText:p,box:lines(b),bText:b,pi:0,open:[],used:[],phase:'spin',sec:null,msg:'',qUsed:[],snd:true,ov:null});
 let S=null,first=false,V=null;
 if(!VIEW){
  try{S=JSON.parse(ls.get(KEY))}catch(e){}
@@ -346,17 +349,17 @@ function win(byWord){
  S.open.push(...A0.map((c,i)=>i).filter(i=>AB.includes(A0[i])&&!S.open.includes(i)));S.phase='won';const t=team();say(`${tn(t)} відкрила слово!`);fanfare();confetti();
  S.ov={h:'Слово відкрито!',big:ans(),t:`Перемогла в раунді команда «${t.n}»${byWord?' (+1000)':''}`,delay:1};save();render();
  const last=S.pi>=S.pz.length-1;
- setTimeout(()=>modal(`<h2>Слово відкрито!</h2><div class="reveal">${esc(ans())}</div><p>${byWord?'Назвала все слово':'Відкрила останню букву'} команда ${tn(t)}${byWord?' (+1000)':''}.</p>${rankHTML(S.teams)}<div class="row"><button class="pri" data-a="${last?'final':'nextRound'}">${last?'Підсумки гри':'Наступне слово'}</button><button data-a="close">Подивитись табло</button></div>`),900)}
+ setTimeout(()=>modal(`<h2>Слово відкрито!</h2><div class="reveal">${esc(ans())}</div><p>${byWord?'Назвала все слово':'Відкрила останню букву'} команда ${tn(t)}${byWord?' (+1000)':''}.</p>${rankHTML(S.teams)}<div class="row"><button class="pri" data-a="${last?'final':'nextRound'}">${last?'Підсумки гри':'Наступне слово'}</button><button data-a="close">Подивитись табло</button>${last?'':'<button data-a="final">Завершити гру</button>'}</div>`),900)}
 const rankHTML=tm=>`<ol class="rank">${[...tm].sort((a,b)=>b.s-a.s).map(t=>`<li><span class="dot" style="background:${esc(t.c)}"></span><span>${esc(t.n)}${t.p&&t.p.length?` · призів: ${t.p.length}`:''}</span><span>${+t.s||0}</span></li>`).join('')}</ol>`;
 function nextRound(){snap();S.pi++;S.open=[];S.used=[];S.sec=null;S.phase='spin';S.cur=(S.cur+1)%S.teams.length;say(`Раунд ${S.pi+1}. Починає ${tn(team())}.`);S.ov=null;close();save();render()}
 function final(){S.phase='end';const w=[...S.teams].sort((a,b)=>b.s-a.s)[0];fanfare();confetti();
- modal(`<h2>Перемогла команда «${esc(w.n)}»!</h2><p>Усі слова відгадано. Підсумковий рахунок:</p>${rankHTML(S.teams)}<div class="row"><button class="pri" data-a="settings">Нова гра</button><button data-a="close">Закрити</button></div>`,{h:`Перемогла команда «${w.n}»!`,rank:1});save();render()}
+ modal(`<h2>Перемогла команда «${esc(w.n)}»!</h2><p>Гру завершено. Підсумковий рахунок:</p>${rankHTML(S.teams)}<div class="row"><button class="pri" data-a="reset">Нова гра</button><button data-a="close">Закрити</button></div>`,{h:`Перемогла команда «${w.n}»!`,rank:1});save();render()}
 function confetti(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;for(let i=0;i<90;i++){const e=document.createElement('i');e.className='cf';e.style.left=Math.random()*100+'vw';e.style.background=COLORS[i%COLORS.length];e.style.animationDuration=2+Math.random()*2.5+'s';e.style.animationDelay=Math.random()*.6+'s';document.body.appendChild(e);setTimeout(()=>e.remove(),5500)}}
 function share(){modal(`<h2>Дивіться гру з телефона</h2><p>Наведіть камеру на QR-код. Гра оновлюватиметься наживо.</p><div class="qr">${qrSVG(viewURL())}</div><div class="link">${esc(viewURL())}</div><p>Підключено телефонів: <b>${conns.filter(c=>c.open&&!c.isHost).length}</b>${peer&&peer.open?'':' · <b>немає звʼязку з сервером</b>'}</p><div class="row"><button class="pri" data-a="close">Закрити</button></div>`)}
 
 /* ===== налаштування ===== */
 let D=null,confirmNew=false;
-function settings(){D={t:S.teams.map(t=>t.n),p:S.pText,b:S.box.join('\n'),r:ROOM};confirmNew=false;setM()}
+function settings(){D={t:S.teams.map(t=>t.n),p:S.pText,b:S.bText??S.box.join('\n'),r:ROOM};confirmNew=false;setM()}
 function readD(){if(!D)return;D.t=[...mc.querySelectorAll('.tn')].map(x=>x.value);D.p=$('#sp').value;D.b=$('#sb').value;D.r=$('#sr').value}
 function setM(){modal(`<div class="set"><h2>Налаштування гри</h2>
  <div class="warn">Тут видно всі відповіді. Відкривайте це вікно, коли проєктор показує інший екран (або до початку).</div>
@@ -373,7 +376,7 @@ function applyS(){
  readD();const pz=parseP(D.p);if(!pz.length){alertIn('Додайте хоча б одне слово.');return}
  snap();const names=D.t.map((n,i)=>n.trim()||`Команда ${i+1}`);
  S.teams=names.map((n,i)=>S.teams[i]?{...S.teams[i],n,c:COLORS[i%COLORS.length]}:{n,c:COLORS[i%COLORS.length],s:0,p:[]});
- if(S.cur>=S.teams.length)S.cur=0;const old=ans();S.pz=pz;S.pText=D.p;S.box=lines(D.b);
+ if(S.cur>=S.teams.length)S.cur=0;const old=ans();S.pz=pz;S.pText=D.p;if(D.b!==S.bText){S.box=lines(D.b);S.bText=D.b}
  if(S.pi>=pz.length)S.pi=pz.length-1;if(ans()!==old){S.open=[];S.used=[];S.phase='spin';S.sec=null}
  if(first){say(`Поїхали! Першою крутить ${tn(team())}.`);first=false}
  setRoom(D.r);close();save();render()}
@@ -393,10 +396,12 @@ const ACT={spin,settings,close,qa,boxTake,boxPlay,prizeTake,prizePlay,word:wordM
  pass(){if(spinning||!['spin','letter','plus'].includes(S.phase))return;snap();say(`Хід передано.`);next();save();render()},
  undo(){if(spinning||!hist.length)return;S=JSON.parse(hist.pop());S.ov=null;mw.hidden=true;if(S.phase==='modal')S.phase='spin';save();render()},
  reveal(){if(spinning||!ans()||S.phase==='won'||S.phase==='end')return;snap();const A0=[...ans()];S.open.push(...A0.map((c,i)=>i).filter(i=>AB.includes(A0[i])&&!S.open.includes(i)));S.phase='won';say(`Ведучий відкрив слово.`);
-  const last=S.pi>=S.pz.length-1;modal(`<h2>Відповідь</h2><div class="reveal">${esc(ans())}</div><div class="row"><button class="pri" data-a="${last?'final':'nextRound'}">${last?'Підсумки гри':'Наступне слово'}</button><button data-a="close">Закрити</button></div>`,{h:'Відповідь',big:ans()});save();render()},
+  const last=S.pi>=S.pz.length-1;modal(`<h2>Відповідь</h2><div class="reveal">${esc(ans())}</div><div class="row"><button class="pri" data-a="${last?'final':'nextRound'}">${last?'Підсумки гри':'Наступне слово'}</button><button data-a="close">Закрити</button>${last?'':'<button data-a="final">Завершити гру</button>'}</div>`,{h:'Відповідь',big:ans()});save();render()},
  adj(b){snap();S.teams[+b.dataset.i].s+=+b.dataset.v;save();render()},
  setCur(b){if(spinning)return;snap();S.cur=+b.dataset.i;if(S.phase==='letter'||S.phase==='plus'){S.phase='spin';S.sec=null}say(`Хід у ${tn(team())}.`);save();render()},
  sound(){S.snd=!S.snd;save();render()},
+ reset(){if(spinning)return;modal(`<h2>Почати нову гру?</h2><p>Рахунок, призи і відкриті слова зітруться. Гра почнеться з першого слова.</p><p>Назви команд, список слів, призи в ящиках і код кімнати <b>залишаться</b>. Телефони гравців підключені далі — перепідключатись не треба.</p><div class="row"><button class="red" data-a="resetOk">Так, стерти й почати</button><button data-a="close">Скасувати</button></div>`)},
+ resetOk(){snap();const snd=S.snd;S=fresh(S.teams.map(t=>t.n),S.pText,S.bText??S.box.join('\n'));S.snd=snd;say(`Нова гра! Першою крутить ${tn(team())}.`);mw.hidden=true;mc.innerHTML='';save();render()},
  full(){const d=document;try{(d.fullscreenElement?d.exitFullscreen():d.documentElement.requestFullscreen()).catch(()=>{})}catch(e){}},
  tile(b){plusOpen(+b.dataset.i)}};
 if(!VIEW){

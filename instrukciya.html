@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Інструкція ведучого · Колесо Слова</title>
+<meta name="theme-color" content="#22060d">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: коротка пам'ятка для ведучого — спокійно, по кроках
+   IDEA: картка-шпаргалка ведучого телешоу
+   PICTURE: таблиця секторів колеса з кольоровими мітками
+   COLOUR and TYPE: та сама винна сцена й золото, що в грі; Unbounded + Rubik
+   LAYOUT: одна колонка, кроки з номерами, таблиця, блок «якщо щось пішло не так» */
+:root{color-scheme:dark;--bg:#22060d;--ink:#fff3e6;--mut:#e9c8cf;--gold:#ffc94d;--teal:#3dd6c6;--line:rgba(255,255,255,.14);--panel:rgba(0,0,0,.25)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(ellipse 90% 50% at 50% 0,#5e1526,var(--bg) 70%) var(--bg);color:var(--ink);font:17px/1.6 Rubik,system-ui,sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:clamp(24px,5vw,56px) max(5vw,16px) 60px}
+h1{font:800 clamp(28px,5vw,44px)/1.08 Unbounded,sans-serif;margin:0 0 10px;text-wrap:balance}h1 b{color:var(--gold)}
+.lead{color:var(--mut);margin:0 0 26px}
+h2{font:700 clamp(19px,2.6vw,23px)/1.2 Unbounded,sans-serif;margin:34px 0 12px;color:var(--gold)}
+ol,ul{padding-left:1.3em;margin:0}li{margin:7px 0}li b{color:#fff}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px 20px;margin:12px 0}
+.warn{border-color:rgba(255,201,77,.5);background:rgba(255,201,77,.1)}
+table{width:100%;border-collapse:collapse;font-size:16px}
+td{padding:10px 8px;border-top:1px solid var(--line);vertical-align:top}td:first-child{white-space:nowrap;font-weight:700;width:1%}
+.s{display:inline-block;padding:3px 10px;border-radius:8px;font:700 14px Unbounded,sans-serif}
+kbd{font:600 14px Rubik,sans-serif;background:#fff6e6;color:#2a0811;border-radius:6px;padding:1px 7px;box-shadow:0 2px 0 #b59661;white-space:nowrap}
+.say{font-size:18px;border-left:0;background:rgba(61,214,198,.1);border-color:rgba(61,214,198,.45)}
+a{color:var(--teal)}
+.top{display:inline-block;margin-bottom:18px;font-weight:700}
+@media(max-width:600px){td:first-child{white-space:normal}}
+@media print{body{background:#fff;color:#000}.card,.say,.warn{background:#fff;border-color:#999}h2,h1 b,li b{color:#000}.lead{color:#333}kbd{box-shadow:none;border:1px solid #999}.top{display:none}}
+</style></head><body><div class="wrap">
+<a class="top" href="./">← До гри</a>
+<h1>Як вести <b>Колесо Слова</b></h1>
+<p class="lead">Ти керуєш грою з ноутбука, який показує проєктор. Команди кажуть букви вголос, ти їх натискаєш. Гравці можуть дивитись гру на своїх телефонах.</p>
+
+<h2>За день до гри</h2>
+<ol>
+ <li>Відкрий <b>salvationyouth.github.io</b> на ноутбуці, з якого будеш вести (краще в Chrome). Гра запам'ятовується саме в цьому браузері.</li>
+ <li>Натисни <b>Налаштування</b> і перевір:
+  <ul>
+   <li>назви команд (від 2 до 8);</li>
+   <li>слова: краще додай кілька своїх, бо стандартні хтось може знати. Формат рядка: <kbd>ВІДПОВІДЬ | підказка</kbd>;</li>
+   <li>що лежить у чорних ящиках (по одному призу на рядок);</li>
+   <li><b>код кімнати</b>: придумай свій, напр. <kbd>youth2026</kbd>. Тоді QR для телефонів не мінятиметься.</li>
+  </ul></li>
+ <li>У налаштуваннях відскануй своїм телефоном QR <b>«Шпаргалка для телефона ведучого»</b>. На телефоні буде гра <b>і відповідь</b> на поточне слово.</li>
+ <li>Перевір з 3–4 телефонів (частина на Wi-Fi, частина на мобільному інтернеті): натисни <b>Телефони</b>, відскануй QR, має з'явитись «Наживо».</li>
+ <li>Натисни <b>Нова гра</b> → «Так, стерти й почати», щоб стерти тестову гру. Команди, слова й призи залишаться.</li>
+ <li>Підготуй ящики з призами і дрібні призи для сектора «Приз».</li>
+</ol>
+
+<h2>Перед початком, на місці</h2>
+<ol>
+ <li>Ноутбук на зарядку і до Wi-Fi. Під'єднай проєктор.</li>
+ <li>Відкрий гру, натисни <b>На весь екран</b>. Перевір, що звук іде в колонки.</li>
+ <li>Натисни <b>Телефони</b>: великий QR на екрані, хто хоче, сканує. Потім <b>Закрити</b>.</li>
+ <li>Розподіли людей на команди і прочитай правила (нижче).</li>
+</ol>
+<div class="card warn"><b>Не відкривай «Налаштування» і не натискай «Відкрити слово», коли проєктор показує ноутбук</b>, бо всі побачать відповіді. Відповідь дивись на своєму телефоні (шпаргалка).</div>
+
+<h2>Правила: прочитай гравцям</h2>
+<div class="card say">Команди ходять по черзі. Команда крутить колесо і називає букву. Якщо буква є в слові, команда отримує очки й крутить ще. Якщо нема, хід переходить далі. Будь-коли у свій хід команда може назвати все слово: правильно — +1000 і перемога в раунді, неправильно — хід переходить. Хто набере найбільше очок за всю гру, той переміг.</div>
+
+<h2>Як іде гра</h2>
+<ol>
+ <li>Підсвічена команда крутить: натисни <b>КРУТИТИ</b> (або пробіл).</li>
+ <li>Сектор з очками: команда каже букву, ти натискаєш її на екрані (або на клавіатурі). Гра сама порахує очки і передасть хід, якщо букви нема.</li>
+ <li>Команда хоче назвати слово: <b>Назвати слово</b> → <b>Правильно</b> або <b>Неправильно</b>.</li>
+ <li>Слово відкрите: <b>Наступне слово</b>. Закінчується час: <b>Завершити гру</b>, і всі побачать переможця.</li>
+</ol>
+
+<h2>Сектори колеса</h2>
+<div class="card"><table>
+ <tr><td><span class="s" style="background:#e63946">100–1000</span></td><td>Стільки очок за кожну відкриту букву.</td></tr>
+ <tr><td><span class="s" style="background:#ff2e7e">×2</span></td><td>Вгадали букву, і рахунок команди подвоюється (мінімум +200).</td></tr>
+ <tr><td><span class="s" style="background:#1b1b1b;color:#ff5a5a">Банкрут</span></td><td>Очки команди згоряють, хід далі.</td></tr>
+ <tr><td><span class="s" style="background:#6d6d6d">Пропуск</span></td><td>Хід переходить до наступної команди.</td></tr>
+ <tr><td><span class="s" style="background:#fff6e6;color:#2a0811">+</span></td><td>Команда показує будь-яку синю клітинку, ти на неї натискаєш, і вона відкривається.</td></tr>
+ <tr><td><span class="s" style="background:#3dd6c6;color:#063631">Шанс</span></td><td>Питання з 4 варіантами. Натисни відповідь, яку назвала команда. Правильно: +500 і ще оберт.</td></tr>
+ <tr><td><span class="s" style="background:#000;color:#ffc94d">Ящик</span></td><td>Команда вирішує: забрати ящик (приз, але хід далі) або грати за 500 за букву. Якщо забрали, гра покаже, що всередині, і ти віддаєш приз.</td></tr>
+ <tr><td><span class="s" style="background:#ffc94d;color:#3a2300">Приз</span></td><td>Забрати дрібний приз від тебе (хід далі) або грати за 300 за букву.</td></tr>
+</table></div>
+
+<h2>Якщо щось пішло не так</h2>
+<ul>
+ <li><b>Натиснув не те.</b> <b>Скасувати дію</b> повертає на крок назад (можна кілька разів).</li>
+ <li><b>Треба поправити очки.</b> Кнопки <b>−100 / +100</b> під кожною командою.</li>
+ <li><b>Хід не в тієї команди.</b> Натисни на назву потрібної команди внизу або <b>Передати хід</b>.</li>
+ <li><b>Випадково закрив чи оновив сторінку.</b> Відкрий знову на тому ж ноутбуці: гра збережена, телефони перепідключаться самі за кілька секунд.</li>
+ <li><b>Телефон не підключається.</b> Хай оновить сторінку або перейде на Wi-Fi. Гра на ноутбуці має бути відкрита.</li>
+ <li><b>Немає інтернету.</b> Гра на ноутбуці все одно працює, не працюватимуть тільки телефони.</li>
+</ul>
+<p class="lead" style="margin-top:28px">Одне слово займає приблизно 5–8 хвилин. За годину встигнете 6–10 слів.</p>
+</div></body></html>
