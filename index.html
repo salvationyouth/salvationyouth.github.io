@@ -117,6 +117,20 @@ textarea{min-height:150px;resize:vertical;line-height:1.5}
 @media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}.wbox{width:min(100%,78vw,460px)}}
 @media(max-width:600px){.keys{grid-template-columns:repeat(8,minmax(0,1fr))}footer{grid-template-columns:repeat(2,minmax(0,1fr))}header .opt{display:none}.t{--s:clamp(24px,8.4vw,44px)}#board{gap:8px 16px}.word{gap:4px}}
 @media(prefers-reduced-motion:reduce){.t.n{animation:none}.tm{transition:none}}
+#me{position:fixed;inset:0;z-index:90;background:rgba(20,3,8,.96);display:flex;align-items:center;justify-content:center;padding:20px}
+#me[hidden]{display:none}
+#me .mi{width:min(420px,100%);background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:22px}
+#me h2{font:800 22px/1.2 Unbounded,sans-serif;margin:0 0 6px}#me p{color:var(--mut);margin:0 0 14px;font-size:15px}
+#me input{width:100%;font:600 18px Rubik,sans-serif;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:#fff6e6;color:#2a0811;margin-bottom:12px}
+#me .mt{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}#me .mt button{padding:9px 14px;border-radius:999px;border:2px solid var(--line);background:transparent;color:var(--ink);font:600 15px Rubik,sans-serif}
+#me .mt button.on{border-color:var(--gold);background:rgba(255,201,77,.15)}
+#me .go{width:100%;padding:14px;border-radius:14px;border:0;background:var(--gold);color:#3a2300;font:800 16px Unbounded,sans-serif}#me .go:disabled{opacity:.45}
+#me small{display:block;margin-top:12px;color:var(--mut);font-size:13px}
+#spy{position:fixed;right:16px;top:70px;z-index:85;display:flex;flex-direction:column;gap:8px;align-items:flex-end;pointer-events:none}
+#spy div{background:#2a0811;border:2px solid #ff5a5a;color:#fff;font:700 clamp(15px,1.6vw,20px)/1.3 Unbounded,sans-serif;padding:10px 16px;border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.5);animation:spy 9s both;max-width:min(80vw,520px)}
+#spy div.b{border-color:var(--teal);font-size:clamp(13px,1.2vw,16px)}
+@keyframes spy{0%{opacity:0;transform:translateX(40px)}6%,90%{opacity:1;transform:none}100%{opacity:0}}
+.wl{margin:10px 0 0;padding:0;list-style:none;text-align:left;font-size:15px;max-height:40vh;overflow:auto}.wl li{padding:6px 0;border-top:1px solid var(--line)}.wl .x{color:#ff8a8a;font-weight:700}
 </style></head><body>
 <header>
   <h1>Колесо <b>Слова</b></h1><span class="round" id="round"></span><span class="sp"></span>
@@ -148,7 +162,7 @@ textarea{min-height:150px;resize:vertical;line-height:1.5}
 <section id="lobby"></section>
 <footer id="teams"></footer>
 <div class="credit">© Степан, 2026 · зроблено з любовʼю для молодіжки</div>
-<div id="toast" hidden></div>
+<div id="toast" hidden></div><div id="spy"></div><div id="me" hidden></div>
 <div class="mw" id="mw" hidden><div class="card" id="mc"></div></div>
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
@@ -247,12 +261,22 @@ const pub=full=>{const A0=[...ans()];return{t:'s',r:S.pi,rn:nW(),h:(S.pz[S.pi]||
 function bcast(m){if(VIEW||!conns.length)return;let a,b;conns=conns.filter(c=>c.open);
  conns.forEach(c=>{try{c.send(m||(c.isHost?(a=a||pub(true)):(b=b||pub(false))))}catch(e){}});netUI()}
 const netUI=()=>{const lc=$('#lcount');if(lc)lc.textContent=peer&&peer.open?`Підключено телефонів: ${conns.filter(c=>c.open&&!c.isHost).length}`:'Телефони поки не підключаються (немає звʼязку)';const b=$('#netBtn');if(b)b.textContent=peer&&peer.open?`Телефони: ${conns.filter(c=>c.open&&!c.isHost).length}`:'Телефони: офлайн'};
+/* хто дивиться з телефонів і хто виходить з гри */
+const WT={};const who=w=>w.n?`${w.n}${w.tm?` («${w.tm}»)`:''}`:'Хтось без імені';
+function spy(t,back){if(VIEW)return;const e=document.createElement('div');if(back)e.className='b';e.textContent=t;$('#spy').appendChild(e);setTimeout(()=>e.remove(),9200)}
+function onPhone(c,m){if(VIEW||c.isHost||!m||typeof m!=='object')return;const w=WT[c.peer]=WT[c.peer]||{n:'',tm:'',out:0,away:0};const live=S.phase!=='lobby';w.seen=Date.now();w.gone=0;
+ if(m.t==='me'){w.n=String(m.n||'').trim().slice(0,24);w.tm=String(m.tm||'').slice(0,24);
+  for(const k in WT){const o=WT[k];if(k!==c.peer&&o.n===w.n&&o.tm===w.tm){w.out+=o.out;if(o.away&&live)spy(`↩ ${who(w)} повернувся в гру (не було ${Math.round((Date.now()-o.away)/1000)} с)`,1);delete WT[k]}}}
+ else if(m.t==='away'&&!w.away){w.away=Date.now();if(live){w.out++;spy(`👀 ${who(w)} ${m.bye?'закрив гру':'вийшов із гри'}`)}}
+ else if((m.t==='back'||m.t==='hb')&&w.away){const sec=Math.round((Date.now()-w.away)/1000);w.away=0;if(live&&sec>=2)spy(`↩ ${who(w)} повернувся (не було ${sec} с)`,1)}}
+setInterval(()=>{if(VIEW||S.phase==='lobby')return;const now=Date.now();for(const w of Object.values(WT))if(!w.away&&w.seen&&now-w.seen>7000){w.away=w.seen;w.out++;spy(`👀 ${who(w)} зник із гри`)}},2000);
+const watchList=()=>{const a=Object.values(WT).filter(w=>w.n||!w.gone);if(!a.length)return'';return`<ul class="wl">${a.map(w=>`<li>${esc(who(w))}${w.gone?' · <i>відключився</i>':w.away?' · <span class="x">зараз не в грі</span>':''}${w.out?` · <span class="x">виходив ${w.out}×</span>`:''}</li>`).join('')}</ul>`};
 function startHost(){
  if(!window.Peer){netUI();return}
  try{peer&&peer.destroy()}catch(e){}
  peer=new Peer(PFX+ROOM,{debug:0});
  peer.on('open',netUI);
- peer.on('connection',c=>{c.on('open',()=>{c.isHost=(c.metadata&&c.metadata.key)===HKEY;conns.push(c);try{c.send(pub(c.isHost))}catch(e){}netUI()});c.on('close',()=>{conns=conns.filter(x=>x!==c);netUI()})});
+ peer.on('connection',c=>{c.on('data',m=>onPhone(c,m));c.on('open',()=>{c.isHost=(c.metadata&&c.metadata.key)===HKEY;conns.push(c);try{c.send(pub(c.isHost))}catch(e){}netUI()});c.on('close',()=>{conns=conns.filter(x=>x!==c);const w=WT[c.peer];if(w)w.gone=1;netUI()})});
  peer.on('disconnected',()=>{netUI();setTimeout(()=>{try{peer.reconnect()}catch(e){}},2000)});
  peer.on('error',e=>{netUI();if(e.type==='unavailable-id'||e.type==='network'||e.type==='server-error')setTimeout(startHost,5000)});
 }
@@ -270,7 +294,7 @@ function vconnect(){
  if(!peer||peer.destroyed)return;if(peer.disconnected){try{peer.reconnect()}catch(e){}return}
  try{vconn&&vconn.close()}catch(e){}
  const c=peer.connect(PFX+VROOM,{reliable:true,metadata:{key:VKEY}});vconn=c;
- c.on('open',()=>{clearTimeout(vtimer);vstat(VKEY?'Ведучий · наживо':'Наживо',true)});
+ c.on('open',()=>{clearTimeout(vtimer);vstat(VKEY?'Ведучий · наживо':'Наживо',true);sendMe();if(document.hidden)vsend({t:'away'})});
  c.on('data',onData);
  c.on('close',()=>{if(vconn===c){vstat('Звʼязок втрачено, пробуємо ще…');retry()}});
 }
@@ -281,11 +305,24 @@ setInterval(()=>{
  if(VIEW){if(vconn&&vconn.open)return;if(peer&&peer.open&&!peer.disconnected)vconnect();else{try{peer&&peer.destroy()}catch(e){}startView()}}
  else{if(peer&&peer.open){hostDown=0;return}if(++hostDown>=2){hostDown=0;startHost()}}
 },7000);
-document.addEventListener('visibilitychange',()=>{if(VIEW&&!document.hidden&&!(vconn&&vconn.open))retry(200)});
+document.addEventListener('visibilitychange',()=>{if(!VIEW)return;if(document.hidden){vsend({t:'away'})}else{vsend({t:'back'});wake();if(!(vconn&&vconn.open))retry(200)}});
+let ME=null;try{ME=JSON.parse(ls.get('mlz-me')||'null')}catch(e){}
+const vsend=m=>{if(!VIEW||VKEY)return;try{vconn&&vconn.open&&vconn.send(m)}catch(e){}};
+const sendMe=()=>{if(ME)vsend({t:'me',n:ME.n,tm:ME.tm})};
+window.addEventListener('pagehide',()=>vsend({t:'away',bye:1}));
+setInterval(()=>{if(!document.hidden)vsend({t:'hb'})},2000);
+let WL=null;const wake=async()=>{try{if(VIEW&&'wakeLock' in navigator&&!document.hidden&&!(WL&&!WL.released))WL=await navigator.wakeLock.request('screen')}catch(e){}};
+let meSig='',mePick='';
+function meUI(){const E=$('#me');if(!VIEW||VKEY||ME){E.hidden=true;return}E.hidden=false;
+ const tm=V&&Array.isArray(V.tm)?V.tm.map(t=>t.n):[];const sig=tm.join('|');if(sig===meSig&&E.firstChild)return;meSig=sig;const nm=$('#meN')?$('#meN').value:'';
+ E.innerHTML=`<div class="mi"><h2>Хто ви?</h2><p>Імʼя і команда — щоб ведучий знав, хто дивиться.</p><input id="meN" maxlength="24" placeholder="Ваше імʼя" autocomplete="given-name"><div class="mt">${tm.length?tm.map(n=>`<button data-me="${esc(n)}" class="${n===mePick?'on':''}">${esc(n)}</button>`).join(''):'<span style="color:var(--mut)">Завантажуємо команди…</span>'}</div><button class="go" id="meGo" disabled>Дивитись гру</button><small>Під час гри не виходьте з цієї вкладки: ведучий бачить, хто перемикається на інші вкладки чи програми 😉</small></div>`;
+ const I=$('#meN'),G=$('#meGo');I.value=nm;const chk=()=>{G.disabled=!(I.value.trim()&&mePick)};I.oninput=chk;chk();
+ E.querySelectorAll('[data-me]').forEach(b=>b.onclick=()=>{mePick=b.dataset.me;E.querySelectorAll('[data-me]').forEach(x=>x.classList.toggle('on',x===b));chk()});
+ G.onclick=()=>{ME={n:I.value.trim().slice(0,24),tm:mePick};ls.set('mlz-me',JSON.stringify(ME));E.hidden=true;sendMe();wake()}}
 function onData(m){
  if(!m||typeof m!=='object')return;
  if(m.t==='spin'){animSpin(m.st,m.tot,m.dur,null);return}
- if(m.t==='s'){V=m;if(!spinning){rot=+m.rot||0;draw()}render()}
+ if(m.t==='s'){V=m;if(!spinning){rot=+m.rot||0;draw()}render();meUI()}
 }
 
 /* ===== звук ===== */
@@ -414,7 +451,7 @@ function nextRound(){snap();S.pi++;S.open=[];S.used=[];S.sec=null;S.phase='spin'
 function final(){S.phase='end';const w=[...S.teams].sort((a,b)=>b.s-a.s)[0];fanfare();confetti();voice('final',true,1500);
  modal(`<h2>Перемогла команда «${esc(w.n)}»!</h2><p>Гру завершено. Підсумковий рахунок:</p>${rankHTML(S.teams)}<p class="by">${BY}<br>${THX}</p><div class="row"><button class="pri" data-a="reset">Нова гра</button><button data-a="close">Закрити</button></div>`,{h:`Перемогла команда «${w.n}»!`,rank:1});save();render()}
 function confetti(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;for(let i=0;i<90;i++){const e=document.createElement('i');e.className='cf';e.style.left=Math.random()*100+'vw';e.style.background=COLORS[i%COLORS.length];e.style.animationDuration=2+Math.random()*2.5+'s';e.style.animationDelay=Math.random()*.6+'s';document.body.appendChild(e);setTimeout(()=>e.remove(),5500)}}
-function share(){modal(`<h2>Дивіться гру з телефона</h2><p>Наведіть камеру на QR-код. Гра оновлюватиметься наживо.</p><div class="qr">${qrSVG(viewURL())}</div><div class="link">${esc(viewURL())}</div><p>Підключено телефонів: <b>${conns.filter(c=>c.open&&!c.isHost).length}</b>${peer&&peer.open?'':' · <b>немає звʼязку з сервером</b>'}</p><div class="row"><button class="pri" data-a="close">Закрити</button></div>`)}
+function share(){modal(`<h2>Дивіться гру з телефона</h2><p>Наведіть камеру на QR-код. Гра оновлюватиметься наживо.</p><div class="qr">${qrSVG(viewURL())}</div><div class="link">${esc(viewURL())}</div><p>Підключено телефонів: <b>${conns.filter(c=>c.open&&!c.isHost).length}</b>${peer&&peer.open?'':' · <b>немає звʼязку з сервером</b>'}</p>${watchList()}<div class="row"><button class="pri" data-a="close">Закрити</button></div>`)}
 
 /* ===== налаштування ===== */
 let D=null,confirmNew=false;
@@ -533,7 +570,7 @@ function viewOv(v){
 mw.addEventListener('click',e=>{if(VIEW&&e.target===mw){mw.hidden=true}});
 
 render();
-if(VIEW)startView();else{startHost();if(first)settings()}
+if(VIEW){meUI();startView()}else{startHost();if(first)settings()}
 }
 </script>
 </body></html>
