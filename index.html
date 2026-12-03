@@ -295,11 +295,11 @@ const tone=(f,d,ty='sine',v=.15,t0=0)=>{const a=ac();if(!a)return;const o=a.crea
 /* always=true — грає завжди (старт, фінал, питання про Степана); інакше приблизно раз на 2–3 моменти і не частіше ніж раз на 40 с */
 /* голос Степана. always=true — завжди (фінал, питання про Степана).
    Інше — лише bankrut (1 раз за гру), x2 (1 раз), shans-N (1–2 рази), у випадковий момент. Решта вимкнена. */
-const VLIM={bankrut:1,x2:1,slovo:1,nemaye:1,plus:1,propusk:1,shans:2},VP={bankrut:.6,x2:.6,shans:.6,slovo:.6,nemaye:.4,plus:.6,propusk:.6},VMAX=7;
-let VA=null,lastV=0;const voice=(n,always=false,d=0)=>{if(VIEW||!S.snd)return;
- if(!always){const k=n.startsWith('shans-')?'shans':n;S.vc=S.vc||{};
-  const lim=VLIM[k]||0;if((S.vc[k]||0)>=lim||(S.vc.all||0)>=VMAX||Date.now()-lastV<20000||Math.random()>(VP[k]||0))return;S.vc[k]=(S.vc[k]||0)+1;S.vc.all=(S.vc.all||0)+1;lastV=Date.now()}
- setTimeout(()=>{try{VA&&VA.pause();const a=new Audio(`zvuky/${n}.m4a`);VA=a;a.play().catch(()=>{})}catch(e){}},d)};
+const VLIM={bankrut:1,x2:1,slovo:1,nemaye:1,plus:1,propusk:1,shans:2,nepr:3},VP={nepr:.85,bankrut:.6,x2:.6,shans:.6,slovo:.6,nemaye:.4,plus:.6,propusk:.6},VMAX=7;
+let VA=null,lastV=0;const voice=(n,always=false,d=0)=>{if(VIEW||!S.snd)return false;
+ if(!always){const k=n.startsWith('shans-')?'shans':n.startsWith('nepravylno-')?'nepr':n;S.vc=S.vc||{};
+  const lim=VLIM[k]||0;if((S.vc[k]||0)>=lim||(S.vc.all||0)>=VMAX||Date.now()-lastV<20000||Math.random()>(VP[k]||0))return false;S.vc[k]=(S.vc[k]||0)+1;S.vc.all=(S.vc.all||0)+1;lastV=Date.now()}
+ setTimeout(()=>{try{VA&&VA.pause();const a=new Audio(`zvuky/${n}.m4a`);VA=a;a.play().catch(()=>{})}catch(e){}},d);return true};
 const tick=()=>tone(1500,.03,'square',.04),ding=()=>{tone(880,.25);tone(1320,.4,'sine',.12,.12)},buzz=()=>tone(130,.45,'sawtooth',.07),fanfare=()=>[523,659,784,1047,1319].forEach((f,i)=>tone(f,.4,'triangle',.13,i*.12));
 
 /* ===== колесо ===== */
@@ -378,7 +378,7 @@ function qa(b){
  mc.querySelectorAll('.opts button').forEach((x,i)=>{if(i===oi)x.classList.add('ok');else if(i===pi)x.classList.add('no')});
  S.ov={...S.ov,ok:oi,bad:pi===oi?-1:pi};
  if(Q.st){const fun=pick===Q.ok?'Так! Степана принесли до церкви ще в пелюшках, у 4 місяці.':'Ні! Степана принесли до церкви ще в пелюшках, у 4 місяці.';voice(pick===Q.ok?'pravylno-pro-mene':'nepravylno-pro-mene',true,400);const f=$('#qfun');f.textContent=fun;f.hidden=false;S.ov={...S.ov,t:fun}}
- if(!Q.st)voice('shans-'+Q.qi,false,500);
+ if(!Q.st){let pl=false;if(pick!==Q.ok){S.vc=S.vc||{};const nu=S.vc.nu||[],left=[1,2,3].filter(i=>!nu.includes(i));if(left.length){const n=left[Math.floor(Math.random()*left.length)];if(voice('nepravylno-'+n,false,500)){pl=true;S.vc.nu=[...nu,n]}}}if(!pl)voice('shans-'+Q.qi,false,500)}
  if(pick===Q.ok){ding();t.s+=500;say(Q.st?`Правильно, Степан у церкві з пелюшок! ${tn(t)} +500 і крутить ще раз.`:`Шанс використано! ${tn(t)} +500 і крутить ще раз.`);S.phase='spin';S.sec=null}
  else{buzz();say(Q.st?`Ні, Степан у церкві з 4 місяців! Хід переходить.`:`Шанс не вдався. Правильно: <b>${esc(Q.ok)}</b>. Хід переходить.`);next()}
  $('#qnext').innerHTML='<button class="pri" data-a="close">Далі</button>';$('#qnext button').focus();save();render()}
