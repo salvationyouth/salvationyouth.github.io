@@ -329,7 +329,7 @@ function land(s){
  else if(s.k==='chance')chance();
  else if(s.k==='box')boxM();
  else if(s.k==='prize')prizeM();
- if(!S.egg&&Math.random()<1/35){S.egg=1;t.s+=50;S.toast={id:Date.now(),t:`Степан передає привіт з України! Команді «${t.n}» +50 на удачу.`};[784,988,1175].forEach((f,i)=>tone(f,.3,'triangle',.12,.3+i*.1))}
+ if(false){S.egg=1;t.s+=50;S.toast={id:Date.now(),t:`Степан передає привіт з України! Команді «${t.n}» +50 на удачу.`};[784,988,1175].forEach((f,i)=>tone(f,.3,'triangle',.12,.3+i*.1))}
  save();render()}
 
 function guess(L){
@@ -354,9 +354,12 @@ const modal=(h,ov)=>{mc.innerHTML=h;mw.hidden=false;if(ov!==undefined)S.ov=ov;if
 const close=()=>{mw.hidden=true;mc.innerHTML='';if(!VIEW&&S.ov){S.ov=null;bcast()}};
 let Q=null;
 function chance(){
- S.phase='modal';if(S.qUsed.length>=QUIZ.length)S.qUsed=[];
- const sti=QUIZ.findIndex(x=>x[0].includes('Степан'));if(S.egg&&sti>=0&&!S.qUsed.includes(sti))S.qUsed.push(sti);if(S.qUsed.length>=QUIZ.length)S.qUsed=S.egg&&sti>=0?[sti]:[];
- let qi;do{qi=Math.floor(Math.random()*QUIZ.length)}while(S.qUsed.includes(qi));S.qUsed.push(qi);if(qi===sti)S.egg=1;
+ S.phase='modal';S.chN=(S.chN||0)+1;if(S.stSlot==null)S.stSlot=1+Math.floor(Math.random()*3);
+ /* питання про Степана гарантовано в 1-му, 2-му або 3-му шансі гри (S.stSlot), більше не повторюється */
+ const sti=QUIZ.findIndex(x=>x[0].includes('Степан'));let qi;
+ if(sti>=0&&!S.egg&&S.chN>=S.stSlot)qi=sti;
+ else{let pool=QUIZ.map((_,i)=>i).filter(i=>i!==sti&&!S.qUsed.includes(i));if(!pool.length){S.qUsed=S.qUsed.filter(i=>i===sti);pool=QUIZ.map((_,i)=>i).filter(i=>i!==sti)}qi=pool[Math.floor(Math.random()*pool.length)]}
+ S.qUsed.push(qi);if(qi===sti)S.egg=1;
  const [q,...o]=QUIZ[qi];Q={ok:o[0],o:o.slice().sort(()=>Math.random()-.5),done:false,st:q.includes('Степан'),qi};
  const h2=Q.st?'Ексклюзивний шанс!':'Шанс!',sub=Q.st?`Увага, ексклюзив! ${tn(team())}, правильна відповідь дає <b>+500</b> і ще один оберт.`:`${tn(team())}, правильна відповідь дає <b>+500</b> і ще один оберт. Помилка — хід переходить.`;
  modal(`<h2>${h2}</h2><p>${sub}</p><div class="reveal" style="color:var(--ink);font-size:clamp(18px,2.4vw,24px)">${esc(q)}</div><div class="opts">${Q.o.map((x,i)=>`<button data-a="qa" data-i="${i}">${esc(x)}</button>`).join('')}</div><p id="qfun" hidden></p><div class="row" id="qnext"></div>`,
