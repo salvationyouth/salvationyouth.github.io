@@ -98,6 +98,22 @@ textarea{min-height:150px;resize:vertical;line-height:1.5}
 .view #spin{pointer-events:none;filter:none;opacity:1}
 .view .ctl{order:-1}
 .view .keys{grid-template-columns:repeat(11,minmax(0,1fr));gap:4px}.view .keys span{min-height:30px;font-size:12px;border-radius:6px}
+/* екран перед стартом */
+#lobby{display:none;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:clamp(18px,3vw,40px);max-width:1240px;margin:8px auto 24px;padding:0 max(3vw,14px);align-items:start}
+.lobby #lobby{display:grid}.lobby main,.lobby #board,.lobby #hint,.lobby #ans,.lobby footer{display:none!important}
+.lq,.lt{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:clamp(16px,2.5vw,28px);text-align:center}
+#lobby h2{font:800 clamp(20px,2.4vw,30px)/1.15 Unbounded,sans-serif;margin:0 0 8px;text-wrap:balance}
+#lobby p,#lobby small{color:var(--mut)}#lcount{font-weight:700;color:var(--teal);font-size:18px}
+.ltm{display:flex;gap:10px;align-items:center;margin:10px 0}
+.lin{font:700 clamp(18px,2vw,24px) Unbounded,sans-serif;padding:12px 14px;border:2px solid var(--c)}
+.ltm button{width:44px;padding:0;flex:none}.big{min-height:58px;font-size:19px}
+.vteams{display:grid;gap:10px;margin:14px 0}
+.vt{display:flex;align-items:center;gap:10px;min-height:52px;font-weight:700;font-size:18px;text-align:left;width:100%;background:rgba(255,255,255,.08);border-radius:12px;padding:0 14px}
+.vt.on{outline:3px solid var(--teal);outline-offset:2px}
+#vform{display:flex;gap:8px;flex-wrap:wrap}#vform input{flex:1 1 180px;font-size:18px}#vform button{flex:1 1 auto}
+#vok{color:var(--teal);font-weight:700;min-height:1.5em}
+.view #lobby{grid-template-columns:minmax(0,1fr)}
+@media(max-width:900px){#lobby{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}.wbox{width:min(100%,78vw,460px)}}
 @media(max-width:600px){.keys{grid-template-columns:repeat(8,minmax(0,1fr))}footer{grid-template-columns:repeat(2,minmax(0,1fr))}header .opt{display:none}.t{--s:clamp(24px,8.4vw,44px)}#board{gap:8px 16px}.word{gap:4px}}
 @media(prefers-reduced-motion:reduce){.t.n{animation:none}.tm{transition:none}}
@@ -129,6 +145,7 @@ textarea{min-height:150px;resize:vertical;line-height:1.5}
     </div>
   </section>
 </main>
+<section id="lobby"></section>
 <footer id="teams"></footer>
 <div class="credit">© Степан, 2026 · зроблено з любовʼю для молодіжки</div>
 <div id="toast" hidden></div>
@@ -175,7 +192,15 @@ const DEF_BOX=`Шоколадка
 Право обрати пісню на прославлення
 Лимон (антиприз!)
 Купон: звільнення від прибирання після молодіжки`;
-const BY='Степан був співучасником цієї гри, йому теж можна поаплодувати.';
+const DEF_PR=`Цукерка
+Чупа-чупс
+Жуйка
+Маленька шоколадка
+Пачка печива
+Наліпка
+Право першим узяти чай після гри
+Комплімент від ведучого (антиприз!)`;
+const BY='Степан був співучасником цієї гри, йому теж можна поаплодувати.',THX='А Ростік, брат, — дякуємо, що провів гру! Без тебе ніхто б не почув Степана.';
 const DEF_T=['Леви','Орли','Рибалки','Сіячі','Голуби'];
 const KEY='koleso-slova-v1',PFX='molodizhne-kolo-';
 const $=s=>document.querySelector(s);
@@ -188,13 +213,13 @@ const rnd=(n,abc='abcdefghjkmnpqrstuvwxyz23456789')=>Array.from({length:n},()=>a
 const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 const QS=new URLSearchParams(location.search),VROOM=(QS.get('room')||'').toLowerCase().replace(/[^a-z0-9-]/g,''),VKEY=QS.get('key')||'';
 const VIEW=!!VROOM;
-const fresh=(names=DEF_T,p=DEF_P,b=DEF_BOX)=>({teams:names.map((n,i)=>({n,c:COLORS[i%COLORS.length],s:0,p:[]})),cur:0,pz:parseP(p),pText:p,box:lines(b),bText:b,pi:0,open:[],used:[],phase:'spin',sec:null,msg:'',qUsed:[],snd:true,ov:null});
+const fresh=(names=DEF_T,p=DEF_P,b=DEF_BOX)=>({teams:names.map((n,i)=>({n,c:COLORS[i%COLORS.length],s:0,p:[]})),cur:0,pz:parseP(p),pText:p,box:lines(b),bText:b,pr:lines(DEF_PR),prText:DEF_PR,pi:0,open:[],used:[],phase:'spin',sec:null,msg:'',qUsed:[],snd:true,ov:null});
 let S=null,first=false,V=null;
 if(!VIEW){
  try{S=JSON.parse(ls.get(KEY))}catch(e){}
  if(!S||!S.teams){S=fresh();first=true}
- if(!['spin','letter','plus','won','end'].includes(S.phase))S.phase='spin';
- S.ov=null;
+ if(!['spin','letter','plus','won','end','lobby'].includes(S.phase))S.phase='spin';
+ S.ov=null;if(!S.pr){S.pr=lines(DEF_PR);S.prText=DEF_PR}
 }else document.body.classList.add('view');
 const DEF_ROOM='salvationyouth';
 let ROOM=ls.get('mlz-room2')||DEF_ROOM;
@@ -218,7 +243,7 @@ const pub=full=>{const A0=[...ans()];return{t:'s',r:S.pi,rn:S.pz.length,h:(S.pz[
  tm:S.teams.map(t=>({n:t.n,c:t.c,s:t.s,p:t.p})),rot,ov:S.ov||null,toast:S.toast||null,a:full?ans():undefined}};
 function bcast(m){if(VIEW||!conns.length)return;let a,b;conns=conns.filter(c=>c.open);
  conns.forEach(c=>{try{c.send(m||(c.isHost?(a=a||pub(true)):(b=b||pub(false))))}catch(e){}});netUI()}
-const netUI=()=>{const b=$('#netBtn');if(b)b.textContent=peer&&peer.open?`Телефони: ${conns.filter(c=>c.open&&!c.isHost).length}`:'Телефони: офлайн'};
+const netUI=()=>{const lc=$('#lcount');if(lc)lc.textContent=peer&&peer.open?`Підключено телефонів: ${conns.filter(c=>c.open&&!c.isHost).length}`:'Телефони поки не підключаються (немає звʼязку)';const b=$('#netBtn');if(b)b.textContent=peer&&peer.open?`Телефони: ${conns.filter(c=>c.open&&!c.isHost).length}`:'Телефони: офлайн'};
 function startHost(){
  if(!window.Peer){netUI();return}
  try{peer&&peer.destroy()}catch(e){}
@@ -354,9 +379,13 @@ function boxTake(){
   {h:'Відкриваємо ящик!',big:item||'Що ж там?..',t:`Приз отримує команда «${t.n}»`});
  say(`${tn(t)} забрала чорний ящик.`);next();save();render()}
 function boxPlay(){S.sec={v:500};S.phase='letter';say(`${tn(team())} відмовилась від ящика. Буква коштує <b>500</b>!`);close();save();render()}
-function prizeM(){S.phase='modal';voice('pryz',false,300);modal(`<h2>Сектор «Приз»</h2><p>${tn(team())} може забрати невеликий приз від ведучого (хід переходить) або грати далі за <b>300</b> очок за букву.</p><div class="row"><button class="gold" data-a="prizeTake">Забрати приз</button><button class="pri" data-a="prizePlay">Грати далі</button></div>`,
+function prizeM(){S.phase='modal';voice('pryz',false,300);modal(`<h2>Сектор «Приз»</h2><p>${tn(team())} може забрати невеликий приз (гра покаже який, хід переходить) або грати далі за <b>300</b> очок за букву.</p><div class="row"><button class="gold" data-a="prizeTake">Забрати приз</button><button class="pri" data-a="prizePlay">Грати далі</button></div>`,
  {h:'Сектор «Приз»',t:`Команда «${team().n}» вирішує: приз чи гра далі`})}
-function prizeTake(){snap();const t=team();t.p.push('Приз');fanfare();say(`${tn(t)} забрала приз. Хід переходить.`);next();close();save();render()}
+function prizeTake(){snap();const t=team();let item=null;if(S.pr&&S.pr.length){const i=Math.floor(Math.random()*S.pr.length);item=S.pr.splice(i,1)[0]}
+ t.p.push(item||'Приз');fanfare();
+ modal(`<h2>Приз!</h2><div class="reveal">${item?esc(item):'Ведучий, дай приз!'}</div><p>Приз отримує команда ${tn(t)}. Хід переходить далі.</p><div class="row"><button class="pri" data-a="close">Далі</button></div>`,
+  {h:'Приз!',big:item||'Приз від ведучого',t:`Приз отримує команда «${t.n}»`});
+ say(`${tn(t)} забрала приз.`);next();save();render()}
 function prizePlay(){S.sec={v:300};S.phase='letter';say(`Граємо! Буква коштує <b>300</b>.`);close();save();render()}
 function wordM(){if(spinning||!['spin','letter','plus'].includes(S.phase))return;modal(`<h2>Команда ${tn(team())} називає слово</h2><p>Правильно — <b>+1000</b> і перемога в раунді. Помилка — хід переходить.</p><div class="row"><button class="pri" data-a="wordOk">Правильно</button><button class="red" data-a="wordNo">Неправильно</button><button data-a="close">Назад</button></div>`,
  {h:'Називають слово!',t:`Команда «${team().n}» каже відповідь…`});bcast()}
@@ -371,14 +400,14 @@ function win(byWord){
 const rankHTML=tm=>`<ol class="rank">${[...tm].sort((a,b)=>b.s-a.s).map(t=>`<li><span class="dot" style="background:${esc(t.c)}"></span><span>${esc(t.n)}${t.p&&t.p.length?` · призів: ${t.p.length}`:''}</span><span>${+t.s||0}</span></li>`).join('')}</ol>`;
 function nextRound(){snap();S.pi++;S.open=[];S.used=[];S.sec=null;S.phase='spin';S.cur=(S.cur+1)%S.teams.length;say(`Раунд ${S.pi+1}. Починає ${tn(team())}.`);S.ov=null;close();save();render()}
 function final(){S.phase='end';const w=[...S.teams].sort((a,b)=>b.s-a.s)[0];fanfare();confetti();voice('final',true,1500);
- modal(`<h2>Перемогла команда «${esc(w.n)}»!</h2><p>Гру завершено. Підсумковий рахунок:</p>${rankHTML(S.teams)}<p class="by">${BY}</p><div class="row"><button class="pri" data-a="reset">Нова гра</button><button data-a="close">Закрити</button></div>`,{h:`Перемогла команда «${w.n}»!`,rank:1});save();render()}
+ modal(`<h2>Перемогла команда «${esc(w.n)}»!</h2><p>Гру завершено. Підсумковий рахунок:</p>${rankHTML(S.teams)}<p class="by">${BY}<br>${THX}</p><div class="row"><button class="pri" data-a="reset">Нова гра</button><button data-a="close">Закрити</button></div>`,{h:`Перемогла команда «${w.n}»!`,rank:1});save();render()}
 function confetti(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;for(let i=0;i<90;i++){const e=document.createElement('i');e.className='cf';e.style.left=Math.random()*100+'vw';e.style.background=COLORS[i%COLORS.length];e.style.animationDuration=2+Math.random()*2.5+'s';e.style.animationDelay=Math.random()*.6+'s';document.body.appendChild(e);setTimeout(()=>e.remove(),5500)}}
 function share(){modal(`<h2>Дивіться гру з телефона</h2><p>Наведіть камеру на QR-код. Гра оновлюватиметься наживо.</p><div class="qr">${qrSVG(viewURL())}</div><div class="link">${esc(viewURL())}</div><p>Підключено телефонів: <b>${conns.filter(c=>c.open&&!c.isHost).length}</b>${peer&&peer.open?'':' · <b>немає звʼязку з сервером</b>'}</p><div class="row"><button class="pri" data-a="close">Закрити</button></div>`)}
 
 /* ===== налаштування ===== */
 let D=null,confirmNew=false;
-function settings(){D={t:S.teams.map(t=>t.n),p:S.pText,b:S.bText??S.box.join('\n'),r:ROOM};confirmNew=false;setM()}
-function readD(){if(!D)return;D.t=[...mc.querySelectorAll('.tn')].map(x=>x.value);D.p=$('#sp').value;D.b=$('#sb').value;D.r=$('#sr').value}
+function settings(){D={t:S.teams.map(t=>t.n),p:S.pText,b:S.bText??S.box.join('\n'),pr:S.prText??DEF_PR,r:ROOM};confirmNew=false;setM()}
+function readD(){if(!D)return;D.t=[...mc.querySelectorAll('.tn')].map(x=>x.value);D.p=$('#sp').value;D.b=$('#sb').value;D.pr=$('#spr').value;D.r=$('#sr').value}
 function setM(){modal(`<div class="set"><h2>Налаштування гри</h2>
  <div class="warn">Тут видно всі відповіді. Відкривайте це вікно, коли проєктор показує інший екран (або до початку).</div>
  <h3>Команди (${D.t.length})</h3><small>Від 2 до 8 команд. Порядок = порядок ходів.</small>
@@ -386,6 +415,7 @@ function setM(){modal(`<div class="set"><h2>Налаштування гри</h2>
  <button data-a="addT" ${D.t.length>=8?'disabled':''}>+ Додати команду</button>
  <h3>Слова</h3><small>Один рядок = одне слово або фраза. Формат: ВІДПОВІДЬ | підказка. Апостроф і пробіли можна.</small><textarea id="sp" spellcheck="false">${esc(D.p)}</textarea>
  <h3>Що лежить у чорних ящиках</h3><small>По одному на рядок. Коли команда забирає ящик, гра навмання показує один із цих призів і викреслює його. Порожньо — гра просто скаже «відкривай ящик».</small><textarea id="sb" style="min-height:110px">${esc(D.b)}</textarea>
+ <h3>Призи для жовтого сектора «Приз»</h3><small>Дрібниці, які ведучий дає одразу. По одному на рядок; гра навмання показує один і викреслює його.</small><textarea id="spr" style="min-height:110px">${esc(D.pr)}</textarea>
  <h3>Код кімнати для телефонів</h3><small>Стандартний код <b>salvationyouth</b> однаковий на будь-якому компʼютері, тож роздрукований QR працює завжди. Не відкривайте гру ведучого на двох компʼютерах одночасно: телефони підключаться лише до одного.</small><input id="sr" value="${esc(D.r)}" maxlength="24" autocomplete="off">
  <h3>Шпаргалка для телефона ведучого</h3><small>Відскануйте своїм телефоном: там буде гра <b>і відповідь</b> на поточне слово. Нікому не показуйте.</small>
  <div class="qr sm">${qrSVG(hostURL())}</div>
@@ -394,15 +424,15 @@ function applyS(){
  readD();const pz=parseP(D.p);if(!pz.length){alertIn('Додайте хоча б одне слово.');return}
  snap();const names=D.t.map((n,i)=>n.trim()||`Команда ${i+1}`);
  S.teams=names.map((n,i)=>S.teams[i]?{...S.teams[i],n,c:COLORS[i%COLORS.length]}:{n,c:COLORS[i%COLORS.length],s:0,p:[]});
- if(S.cur>=S.teams.length)S.cur=0;const old=ans();S.pz=pz;S.pText=D.p;if(D.b!==S.bText){S.box=lines(D.b);S.bText=D.b}
+ if(S.cur>=S.teams.length)S.cur=0;const old=ans();S.pz=pz;S.pText=D.p;if(D.b!==S.bText){S.box=lines(D.b);S.bText=D.b}if(D.pr!==S.prText){S.pr=lines(D.pr);S.prText=D.pr}
  if(S.pi>=pz.length)S.pi=pz.length-1;if(ans()!==old){S.open=[];S.used=[];S.phase='spin';S.sec=null}
- if(first){say(`Поїхали! Першою крутить ${tn(team())}.`);first=false}
+ if(first){S.phase='lobby';say('');first=false}
  setRoom(D.r);close();save();render()}
 function setRoom(r){r=(r||'').toLowerCase().replace(/[^a-z0-9-]/g,'').slice(0,24);if(r.length<3||r===ROOM)return;ROOM=r;ls.set('mlz-room2',r);conns=[];startHost()}
 function newGame(){
  readD();if(!confirmNew&&!first){confirmNew=true;setM();return}
  const pz=parseP(D.p);if(!pz.length){alertIn('Додайте хоча б одне слово.');return}
- snap();const snd=S.snd;S=fresh(D.t.map((n,i)=>n.trim()||`Команда ${i+1}`),D.p,D.b);S.snd=snd;first=false;say(`Нова гра! Першою крутить ${tn(team())}.`);setRoom(D.r);close();save();render()}
+ snap();const snd=S.snd;S=fresh(D.t.map((n,i)=>n.trim()||`Команда ${i+1}`),D.p,D.b);S.snd=snd;S.pr=lines(D.pr);S.prText=D.pr;first=false;S.phase='lobby';say('');setRoom(D.r);close();save();render()}
 const alertIn=m=>{let e=mc.querySelector('.err');if(!e){e=document.createElement('p');e.className='err';e.style.color='#ff8a8a';mc.querySelector('.set').appendChild(e)}e.textContent=m};
 const save=()=>{if(VIEW)return;ls.set(KEY,JSON.stringify(S));bcast()};
 
@@ -419,10 +449,15 @@ const ACT={spin,settings,close,qa,boxTake,boxPlay,prizeTake,prizePlay,word:wordM
  setCur(b){if(spinning)return;snap();S.cur=+b.dataset.i;if(S.phase==='letter'||S.phase==='plus'){S.phase='spin';S.sec=null}say(`Хід у ${tn(team())}.`);save();render()},
  sound(){S.snd=!S.snd;save();render()},
  reset(){if(spinning)return;modal(`<h2>Почати нову гру?</h2><p>Рахунок, призи і відкриті слова зітруться. Гра почнеться з першого слова.</p><p>Назви команд, список слів, призи в ящиках і код кімнати <b>залишаться</b>. Телефони гравців підключені далі — перепідключатись не треба.</p><div class="row"><button class="red" data-a="resetOk">Так, стерти й почати</button><button data-a="close">Скасувати</button></div>`)},
- resetOk(){snap();const snd=S.snd;S=fresh(S.teams.map(t=>t.n),S.pText,S.bText??S.box.join('\n'));S.snd=snd;say(`Нова гра! Першою крутить ${tn(team())}.`);mw.hidden=true;mc.innerHTML='';save();render()},
+ startGame(){if(S.phase!=='lobby')return;snap();S.teams.forEach((t,i)=>{t.n=t.n.trim()||`Команда ${i+1}`});S.phase='spin';S.cur=0;say(`Поїхали! Першою крутить ${tn(team())}.`);save();render()},
+ lAdd(){if(S.teams.length>=8)return;snap();const i=S.teams.length;S.teams.push({n:`Команда ${i+1}`,c:COLORS[i%COLORS.length],s:0,p:[]});save();render()},
+ lDel(b){if(S.teams.length<=2)return;snap();S.teams.splice(+b.dataset.i,1);S.teams.forEach((t,i)=>t.c=COLORS[i%COLORS.length]);if(S.cur>=S.teams.length)S.cur=0;save();render()},
+ resetOk(){snap();const snd=S.snd,prT=S.prText??DEF_PR;S=fresh(S.teams.map(t=>t.n),S.pText,S.bText??S.box.join('\n'));S.snd=snd;S.pr=lines(prT);S.prText=prT;S.phase='lobby';say('');mw.hidden=true;mc.innerHTML='';save();render()},
  full(){const d=document,el=d.documentElement;try{const on=d.fullscreenElement||d.webkitFullscreenElement;const p=on?(d.exitFullscreen||d.webkitExitFullscreen).call(d):(el.requestFullscreen||el.webkitRequestFullscreen).call(el);if(p&&p.catch)p.catch(()=>{})}catch(e){}},
  tile(b){plusOpen(+b.dataset.i)}};
 if(!VIEW){
+ document.addEventListener('input',e=>{const x=e.target.closest('.lin');if(!x||S.phase!=='lobby')return;const t=S.teams[+x.dataset.i];if(t){t.n=x.value.slice(0,24);save()}});
+ document.addEventListener('change',e=>{const x=e.target.closest('.lin');if(!x)return;const i=+x.dataset.i,t=S.teams[i];if(t&&!t.n.trim()){t.n=`Команда ${i+1}`;save();render()}});
  document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled&&ACT[b.dataset.a])ACT[b.dataset.a](b)});
  document.addEventListener('keydown',e=>{
   if(e.target.closest('input,textarea')||e.metaKey||e.ctrlKey||e.altKey)return;
@@ -431,12 +466,29 @@ if(!VIEW){
   const L=e.key.toUpperCase();if(L.length===1&&AB.includes(L))guess(L)});
 }
 
+let lobbySig='';
+function lobbyUI(v){
+ const L=$('#lobby'),tm=Array.isArray(v.tm)?v.tm:[];
+ if(VIEW){
+  const sig=JSON.stringify(tm.map(t=>[t.n,t.c]));if(sig===lobbySig)return;lobbySig=sig;
+  L.innerHTML=`<div class="lt"><h2>Гра скоро почнеться!</h2><p>Тут ви бачитимете гру наживо. Керує ведучий.</p><div class="vteams">${tm.map(t=>`<div class="vt"><span class="dot" style="background:${esc(t.c)}"></span>${esc(t.n)}</div>`).join('')}</div></div>`;
+  return}
+ const sig=String(S.teams.length);
+ if(L.dataset.sig!==sig||!L.firstChild){L.dataset.sig=sig;
+  L.innerHTML=`<div class="lq"><h2>Скануйте, щоб дивитись гру з телефона</h2><div class="qr">${qrSVG(viewURL())}</div><div class="link">${esc(viewURL())}</div><p id="lcount"></p></div>
+  <div class="lt"><h2>Команди</h2><small>Придумали назву? Скажіть ведучому — він впише. Не хочете — лишаємо як є.</small>
+  ${S.teams.map((t,i)=>`<div class="ltm" style="--c:${t.c}"><span class="dot" style="background:${t.c}"></span><input class="lin" data-i="${i}" maxlength="24" aria-label="Назва команди ${i+1}" autocomplete="off"><button data-a="lDel" data-i="${i}" aria-label="Прибрати команду" ${S.teams.length<=2?'disabled':''}>✕</button></div>`).join('')}
+  <div class="row"><button data-a="lAdd" ${S.teams.length>=8?'disabled':''}>+ Команда</button><button class="gold big" data-a="startGame">Почати гру!</button></div></div>`}
+ L.querySelectorAll('.lin').forEach(x=>{const t=S.teams[+x.dataset.i];if(t&&document.activeElement!==x&&x.value!==t.n)x.value=t.n});
+ netUI()}
+
 /* ===== малювання (спільне для ведучого і телефонів) ===== */
 let prevB=null,prevR=-1,lastOv='',lastToast=VIEW?undefined:(S.toast?S.toast.id:null);
 function toastUI(ts){const id=ts?ts.id:null;if(lastToast===undefined){lastToast=id;return}if(!ts||id===lastToast)return;lastToast=id;const e=$('#toast');e.textContent=ts.t;e.hidden=false;e.classList.remove('go');void e.offsetWidth;e.classList.add('go');clearTimeout(toastUI.t);toastUI.t=setTimeout(()=>{e.hidden=true},6600)}
 function render(){
  const v=VIEW?V:pub(false);
  if(!v){$('#hint').textContent='Підключаємось до гри…';return}
+ const lob=v.ph==='lobby';document.body.classList.toggle('lobby',lob);if(lob)lobbyUI(v);
  $('#round').textContent=v.rn?`Раунд ${Math.min(v.r+1,v.rn)} з ${v.rn}`:'';
  $('#hint').textContent=v.h||'Відгадайте слово';
  const an=$('#ans');an.hidden=!v.a;an.textContent=v.a?`Відповідь: ${v.a}`:'';
@@ -446,7 +498,7 @@ function render(){
   w+=`<div class="t${isL?(hid?'':' o'):' sym'}${nw?' n':''}"${nw?` style="animation-delay:${(k++)*.18}s"`:''}${hid&&!VIEW?` data-a="tile" data-i="${i}"`:''}>${hid?'':esc(c)}</div>`});
  h+=`<div class="word">${w}</div>`;const bd=$('#board');bd.innerHTML=h;bd.classList.toggle('plus',v.ph==='plus');prevB=b;prevR=v.r;
  const tm=Array.isArray(v.tm)?v.tm:[],t=tm[v.cur]||{n:'',c:'#fff'},busy=spinning||v.ph==='modal';
- const st={spin:'Крутіть колесо',letter:'Називайте букву',plus:'Оберіть клітинку',won:'Слово відкрито',end:'Гру завершено',modal:'Увага!'}[v.ph]||'';
+ const st={spin:'Крутіть колесо',letter:'Називайте букву',plus:'Оберіть клітинку',won:'Слово відкрито',end:'Гру завершено',modal:'Увага!',lobby:'Чекаємо на старт'}[v.ph]||'';
  const sv=v.sec&&+v.sec.v;
  $('#turn').innerHTML=`<span class="chip"><span class="dot" style="background:${esc(t.c)}"></span>${esc(t.n)}</span><span class="sec">${spinning?'Крутиться…':v.ph==='letter'&&sv?sv+' за букву':v.ph==='letter'&&v.sec&&v.sec.k==='x2'?'×2':st}</span>`;
  $('#msg').innerHTML=v.msg?safeMsg(v.msg):(VIEW?'Стежте за грою тут. Керує ведучий.':'Натисніть <b>КРУТИТИ</b> або пробіл. Букви можна натискати і на клавіатурі.');
@@ -462,7 +514,7 @@ function render(){
 function viewOv(v){
  const o=v.ov,key=JSON.stringify(o);if(key===lastOv)return;lastOv=key;
  if(!o){mw.hidden=true;mc.innerHTML='';return}
- const show=()=>{if(lastOv!==key)return;mc.innerHTML=`<h2>${esc(o.h)}</h2>${o.box?'<div class="box"></div>':''}${o.big?`<div class="reveal">${esc(o.big)}</div>`:''}${o.q?`<div class="reveal" style="color:var(--ink);font-size:20px">${esc(o.q)}</div>`:''}${Array.isArray(o.o)?`<div class="opts">${o.o.map((x,i)=>`<div class="${i===o.ok?'ok':i===o.bad?'no':''}">${esc(x)}</div>`).join('')}</div>`:''}${o.t?`<p>${esc(o.t)}</p>`:''}${o.rank?rankHTML(v.tm||[])+`<p class="by">${BY}</p>`:''}`;mw.hidden=false};
+ const show=()=>{if(lastOv!==key)return;mc.innerHTML=`<h2>${esc(o.h)}</h2>${o.box?'<div class="box"></div>':''}${o.big?`<div class="reveal">${esc(o.big)}</div>`:''}${o.q?`<div class="reveal" style="color:var(--ink);font-size:20px">${esc(o.q)}</div>`:''}${Array.isArray(o.o)?`<div class="opts">${o.o.map((x,i)=>`<div class="${i===o.ok?'ok':i===o.bad?'no':''}">${esc(x)}</div>`).join('')}</div>`:''}${o.t?`<p>${esc(o.t)}</p>`:''}${o.rank?rankHTML(v.tm||[])+`<p class="by">${BY}<br>${THX}</p>`:''}`;mw.hidden=false};
  o.delay?setTimeout(show,900):show();
  if(o.h&&(o.h.startsWith('Слово')||o.rank))confetti()}
 mw.addEventListener('click',e=>{if(VIEW&&e.target===mw){mw.hidden=true}});
