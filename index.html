@@ -175,7 +175,7 @@ const DEF_BOX=`Шоколадка
 Право обрати пісню на прославлення
 Лимон (антиприз!)
 Купон: звільнення від прибирання після молодіжки`;
-const BY='Гру зробив Степан. Йому теж можна поаплодувати.';
+const BY='Степан був співучасником цієї гри, йому теж можна поаплодувати.';
 const DEF_T=['Леви','Орли','Рибалки','Сіячі','Голуби'];
 const KEY='koleso-slova-v1',PFX='molodizhne-kolo-';
 const $=s=>document.querySelector(s);
@@ -303,7 +303,7 @@ function land(s){
  else if(s.k==='chance')chance();
  else if(s.k==='box')boxM();
  else if(s.k==='prize')prizeM();
- if(!S.egg&&Math.random()<1/35){S.egg=1;t.s+=50;S.toast={id:Date.now(),t:`Степан передає привіт з України! Команді «${t.n}» +50 на удачу.`};voice('privit',1,500);[784,988,1175].forEach((f,i)=>tone(f,.3,'triangle',.12,.3+i*.1))}
+ if(!S.egg&&Math.random()<1/35){S.egg=1;t.s+=50;S.toast={id:Date.now(),t:`Степан передає привіт з України! Команді «${t.n}» +50 на удачу.`};[784,988,1175].forEach((f,i)=>tone(f,.3,'triangle',.12,.3+i*.1))}
  save();render()}
 
 function guess(L){
@@ -329,17 +329,17 @@ const close=()=>{mw.hidden=true;mc.innerHTML='';if(!VIEW&&S.ov){S.ov=null;bcast(
 let Q=null;
 function chance(){
  S.phase='modal';if(S.qUsed.length>=QUIZ.length)S.qUsed=[];
- let qi;do{qi=Math.floor(Math.random()*QUIZ.length)}while(S.qUsed.includes(qi));S.qUsed.push(qi);
+ const sti=QUIZ.findIndex(x=>x[0].includes('Степан'));if(S.egg&&sti>=0&&!S.qUsed.includes(sti))S.qUsed.push(sti);if(S.qUsed.length>=QUIZ.length)S.qUsed=S.egg&&sti>=0?[sti]:[];
+ let qi;do{qi=Math.floor(Math.random()*QUIZ.length)}while(S.qUsed.includes(qi));S.qUsed.push(qi);if(qi===sti)S.egg=1;
  const [q,...o]=QUIZ[qi];Q={ok:o[0],o:o.slice().sort(()=>Math.random()-.5),done:false,st:q.includes('Степан')};
- if(Q.st)voice('shans-pro-mene',1,300);
- const h2=Q.st?'Шанс від автора гри!':'Шанс!',sub=Q.st?`Увага, ексклюзив! Питання про людину, яка зробила цю гру. ${tn(team())}, правильна відповідь дає <b>+500</b> і ще один оберт.`:`${tn(team())}, правильна відповідь дає <b>+500</b> і ще один оберт. Помилка — хід переходить.`;
+ const h2=Q.st?'Ексклюзивний шанс!':'Шанс!',sub=Q.st?`Увага, ексклюзив! ${tn(team())}, правильна відповідь дає <b>+500</b> і ще один оберт.`:`${tn(team())}, правильна відповідь дає <b>+500</b> і ще один оберт. Помилка — хід переходить.`;
  modal(`<h2>${h2}</h2><p>${sub}</p><div class="reveal" style="color:var(--ink);font-size:clamp(18px,2.4vw,24px)">${esc(q)}</div><div class="opts">${Q.o.map((x,i)=>`<button data-a="qa" data-i="${i}">${esc(x)}</button>`).join('')}</div><p id="qfun" hidden></p><div class="row" id="qnext"></div>`,
-  {h:h2,t:Q.st?`Ексклюзив від автора гри для команди «${team().n}»`:`Питання для команди «${team().n}»`,q,o:Q.o})}
+  {h:h2,t:Q.st?`Ексклюзивне питання для команди «${team().n}»`:`Питання для команди «${team().n}»`,q,o:Q.o})}
 function qa(b){
  if(Q.done)return;Q.done=true;const pi=+b.dataset.i,pick=Q.o[pi],t=team(),oi=Q.o.indexOf(Q.ok);
  mc.querySelectorAll('.opts button').forEach((x,i)=>{if(i===oi)x.classList.add('ok');else if(i===pi)x.classList.add('no')});
  S.ov={...S.ov,ok:oi,bad:pi===oi?-1:pi};
- if(Q.st){const fun=pick===Q.ok?'Так! Степан у церкві буквально з пелюшок. Тепер ви знаєте, хто зробив цю гру.':'Ні! Степана принесли до церкви ще в пелюшках, у півроку. Тепер ви знаєте, хто зробив цю гру.';voice(pick===Q.ok?'pravylno-pro-mene':'nepravylno-pro-mene',1,400);const f=$('#qfun');f.textContent=fun;f.hidden=false;S.ov={...S.ov,t:fun}}
+ if(Q.st){const fun=pick===Q.ok?'Так! Степана принесли до церкви ще в пелюшках, у півроку.':'Ні! Степана принесли до церкви ще в пелюшках, у півроку.';if(pick!==Q.ok)voice('nepravylno-pro-mene',1,400);const f=$('#qfun');f.textContent=fun;f.hidden=false;S.ov={...S.ov,t:fun}}
  if(pick===Q.ok){ding();t.s+=500;say(Q.st?`Правильно, Степан у церкві з пелюшок! ${tn(t)} +500 і крутить ще раз.`:`Шанс використано! ${tn(t)} +500 і крутить ще раз.`);S.phase='spin';S.sec=null}
  else{buzz();say(Q.st?`Ні, Степан у церкві з півроку! Хід переходить.`:`Шанс не вдався. Правильно: <b>${esc(Q.ok)}</b>. Хід переходить.`);next()}
  $('#qnext').innerHTML='<button class="pri" data-a="close">Далі</button>';$('#qnext button').focus();save();render()}
@@ -362,7 +362,7 @@ function wordOk(){snap();team().s+=1000;mw.hidden=true;win(true)}
 function wordNo(){snap();buzz();say(`Слово не вгадано. Хід переходить.`);next();close();save();render()}
 function win(byWord){
  if(S.phase==='won')return;const A0=[...ans()];
- S.open.push(...A0.map((c,i)=>i).filter(i=>AB.includes(A0[i])&&!S.open.includes(i)));S.phase='won';const t=team();say(`${tn(t)} відкрила слово!`);fanfare();confetti();voice('slovo',.4,1300);
+ S.open.push(...A0.map((c,i)=>i).filter(i=>AB.includes(A0[i])&&!S.open.includes(i)));S.phase='won';const t=team();say(`${tn(t)} відкрила слово!`);fanfare();confetti();
  S.ov={h:'Слово відкрито!',big:ans(),t:`Перемогла в раунді команда «${t.n}»${byWord?' (+1000)':''}`,delay:1};save();render();
  const last=S.pi>=S.pz.length-1;
  setTimeout(()=>modal(`<h2>Слово відкрито!</h2><div class="reveal">${esc(ans())}</div><p>${byWord?'Назвала все слово':'Відкрила останню букву'} команда ${tn(t)}${byWord?' (+1000)':''}.</p>${rankHTML(S.teams)}<div class="row"><button class="pri" data-a="${last?'final':'nextRound'}">${last?'Підсумки гри':'Наступне слово'}</button><button data-a="close">Подивитись табло</button>${last?'':'<button data-a="final">Завершити гру</button>'}</div>`),900)}
